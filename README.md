@@ -1,76 +1,36 @@
-# ZakatCal — Kalkulator Zakat Online Gratis
+# ZakatCal: Kalkulator Zakat Online Gratis
 
 [![MIT License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-[![React](https://img.shields.io/badge/React-18-61DAFB?logo=react)](https://react.dev)
-[![Vite](https://img.shields.io/badge/Vite-5-646CFF?logo=vite)](https://vitejs.dev)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript)](https://www.typescriptlang.org)
-[![shadcn/ui](https://img.shields.io/badge/shadcn%2Fui-latest-black)](https://ui.shadcn.com)
 [![CI](https://github.com/alfindigital/zakat-cal/actions/workflows/ci.yml/badge.svg)](https://github.com/alfindigital/zakat-cal/actions/workflows/ci.yml)
 
-> **ZakatCal** adalah aplikasi web kalkulator zakat lengkap yang membantu umat Muslim menghitung kewajiban zakat sesuai syariat Islam — gratis, tanpa iklan, dan dapat dijalankan secara mandiri (_self-hosted_).
+Kalkulator zakat untuk Muslim yang ingin tahu berapa zakat yang harus dibayar: harta, penghasilan, fitrah, sampai fidyah. Gratis, tanpa login, dan bisa dijalankan sendiri.
 
----
+**Coba langsung: https://zakat-cal.lovable.app**
 
-## ✨ Fitur
+> Hasil hitungan adalah estimasi untuk membantu, bukan fatwa. Salurkan zakat lewat amil atau lembaga tepercaya.
 
-| Jenis Zakat | Keterangan |
-|---|---|
-| 💰 **Zakat Maal** | Harta, tabungan, investasi — nisab emas/perak, haul 1 tahun |
-| 🌙 **Zakat Fitrah** | Per jiwa, mode beras (kg) atau uang (Rp) |
-| 🏪 **Zakat Perniagaan** | Modal + piutang + stok − hutang dagang, 2,5% |
-| 🌾 **Zakat Pertanian** | 5% (berpengairan) / 10% (tadah hujan), nisab 653 kg |
-| 🐄 **Zakat Peternakan** | Sapi, kambing, unta — nisab & kadar per hewan |
-| ⛏️ **Zakat Rikaz & Ma'din** | Harta temuan & hasil tambang |
-| 💼 **Zakat Penghasilan** | Profesi / gaji bulanan |
-| 🍽️ **Fidyah** | Pengganti puasa bagi yang tidak mampu berpuasa |
+## Yang bisa dilakukan
 
-**Fitur tambahan:**
-- 📊 Riwayat perhitungan (disimpan di browser)
-- 📄 Ekspor hasil ke PDF
-- 🌙 Mode gelap / terang / sistem
-- ♿ Aksesibel — ARIA live region, keyboard navigation lengkap
-- 📱 Responsif — PWA-ready dengan manifest & service worker
-- 🔒 Privasi penuh — tidak ada data yang dikirim ke server
+- Zakat maal (nisab emas/perak, haul), zakat penghasilan/profesi, perniagaan, pertanian, peternakan, rikaz dan ma'din.
+- Zakat fitrah per jiwa (mode beras atau uang) dan fidyah.
+- Harga emas bisa diperbarui dari internet atas permintaanmu (memakai gold-api.com dan exchangerate-api.com), atau diisi manual.
+- Riwayat hitungan, ekspor hasil ke PDF, mode gelap/terang.
+- Angka harta dan penghasilan yang kamu isi tidak dikirim ke server; riwayat disimpan di browser. Situs di Lovable menambahkan skrip statistik pengunjung miliknya sendiri.
 
----
-
-## 🚀 Quick Start
-
-### Prasyarat
-
-- [Node.js](https://nodejs.org) v18+ (atau [Bun](https://bun.sh) v1+)
-- npm / bun
-
-### Instalasi
+## Jalankan di komputer sendiri
 
 ```bash
-# 1. Clone repo
 git clone https://github.com/alfindigital/zakat-cal.git
 cd zakat-cal
-
-# 2. Install dependencies
 npm install
-
-# 3. Salin file env contoh
-cp .env.example .env
-# Edit .env jika ingin mengaktifkan fitur kontak Telegram
-
-# 4. Jalankan development server
 npm run dev
 ```
 
-Buka [http://localhost:5173](http://localhost:5173) di browser.
-
-### Build untuk Produksi
-
-```bash
-npm run build      # output ke folder dist/
-npm run preview    # pratinjau hasil build
-```
+Buka http://localhost:5173. Build produksi: `npm run build`, pratinjau: `npm run preview`. Butuh Node.js 18+. Pengaturan opsional (tombol kontak) ada di bagian Konfigurasi.
 
 ---
 
-## ⚙️ Konfigurasi
+## Konfigurasi
 
 Salin `.env.example` ke `.env` lalu isi nilainya:
 
@@ -82,14 +42,14 @@ Jika `VITE_TELEGRAM_HANDLE` dikosongkan, fitur kontak akan disembunyikan.
 
 ---
 
-## 📁 Struktur Proyek
+## Struktur Proyek
 
 ```
 zakat-cal/
 ├── src/
 │   ├── components/        # Komponen UI yang dapat digunakan ulang
 │   │   ├── ui/            # shadcn/ui primitives
-│   │   └── zakat/         # Komponen khusus kalkulator zakat
+│   │   └── Zakat*.tsx     # Kalkulator per jenis zakat (Maal, Fitrah, dst.)
 │   ├── hooks/             # Custom React hooks
 │   ├── lib/               # Utilitas (logika hitung zakat, format, kontak)
 │   ├── pages/             # Halaman aplikasi (React Router)
@@ -109,7 +69,7 @@ zakat-cal/
 
 ---
 
-## 🛠️ Tech Stack
+## Tech Stack
 
 | Teknologi | Versi | Peran |
 |---|---|---|
@@ -129,7 +89,7 @@ zakat-cal/
 
 ---
 
-## 🧪 Testing
+## Testing
 
 ```bash
 npm test                   # Unit tests (Vitest)
@@ -140,18 +100,18 @@ npm run test:e2e:visual    # Visual regression
 
 ---
 
-## 🤝 Contributing
+## Contributing
 
 Kontribusi sangat diterima! Baca [CONTRIBUTING.md](CONTRIBUTING.md) untuk panduan lengkap.
 
 ---
 
-## 🔒 Security
+## Security
 
 Untuk melaporkan kerentanan keamanan, baca [SECURITY.md](SECURITY.md).
 
 ---
 
-## 📜 License
+## License
 
-[MIT](LICENSE) © 2026 contributors
+[MIT](LICENSE)
