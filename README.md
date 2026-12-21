@@ -53,7 +53,7 @@ zakat-cal/
 │   ├── hooks/             # Custom React hooks
 │   ├── lib/               # Utilitas (logika hitung zakat, format, kontak)
 │   ├── pages/             # Halaman aplikasi (React Router)
-│   │   ├── Index.tsx      # Halaman utama — semua kalkulator
+│   │   ├── Index.tsx      # Halaman utama - semua kalkulator
 │   │   ├── Riwayat.tsx    # Riwayat perhitungan
 │   │   ├── Pengaturan.tsx # Pengaturan nisab & preferensi
 │   │   ├── ZakatEmas.tsx  # Info harga emas & nisab
@@ -61,7 +61,7 @@ zakat-cal/
 │   │   └── Tentang.tsx    # Tentang aplikasi
 │   └── main.tsx           # Entry point
 ├── public/                # Aset statis (ikon, manifest, OG image)
-├── e2e/                   # E2E tests (Playwright) — a11y & visual regression
+├── e2e/                   # E2E tests (Playwright) - a11y & visual regression
 ├── .env.example           # Template variabel lingkungan
 ├── index.html             # HTML entry point
 └── package.json
@@ -94,7 +94,7 @@ zakat-cal/
 ```bash
 npm test                   # Unit tests (Vitest)
 npm run test:e2e           # E2E tests (Playwright CI config)
-npm run test:e2e:a11y      # Aksesibilitas — ARIA, keyboard nav
+npm run test:e2e:a11y      # Aksesibilitas - ARIA, keyboard nav
 npm run test:e2e:visual    # Visual regression
 ```
 
