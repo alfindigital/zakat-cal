@@ -22,11 +22,12 @@ Kalkulator zakat untuk Muslim yang ingin tahu berapa zakat yang harus dibayar: h
 
 | Hitungan | Sumber |
 |---|---|
-| Emas, perak, perniagaan, pertanian, tambang, rikaz, fitrah | [Peraturan Menteri Agama 52/2014](https://peraturan.go.id/files/bn1830-2014.pdf) |
+| Emas, perak, perniagaan, pertanian, rikaz, fitrah | [Peraturan Menteri Agama 52/2014](https://peraturan.go.id/files/bn1830-2014.pdf) |
+| Tambang | Nisab dan kadar dari Peraturan Menteri Agama 52/2014. Peraturan itu menunggu setahun; jumhur ulama saat hasil diperoleh |
 | Ternak | [Peraturan Menteri Agama 69/2015](https://peraturan.go.id/files/bn1737-2015.pdf) dan tabel fikih klasik |
 | Nisab penghasilan | [Peraturan Menteri Agama 31/2019](https://peraturan.go.id/files/bn1503-2019.pdf) dan [kajian BAZNAS 2026](https://baznas.go.id/assets/images/pustaka/pdf/Kajian_Nisab_Zakat_Pendapatan_dan_Jasa_2026.pdf) |
 
-Angka yang berganti tiap tahun ada di satu berkas: [`src/lib/acuan.ts`](src/lib/acuan.ts). Angka BAZNAS 2027 belum terbit saat terakhir dicek, 24 Desember 2026.
+Angka yang berganti tiap tahun dibaca dari [`src/lib/acuan.ts`](src/lib/acuan.ts). Setelah diganti, `npm test` menunjukkan berkas teks yang tertinggal. Angka BAZNAS 2027 belum terbit saat terakhir dicek, 24 Desember 2026.
 
 ## Privasi
 
@@ -54,7 +55,7 @@ Salin `.env.example` ke `.env` lalu isi nilainya:
 
 | Variabel | Deskripsi | Wajib |
 |---|---|---|
-| `VITE_SITE_URL` | Alamat situsmu, untuk pratinjau tautan dan mesin pencari | Tidak |
+| `VITE_SITE_URL` | Alamat situsmu, untuk pratinjau tautan dan mesin pencari. Ganti juga alamat di `index.html`, `public/sitemap.xml`, dan `public/robots.txt` | Tidak |
 | `VITE_TELEGRAM_HANDLE` | Handle Telegram untuk tombol "Hubungi Amil" | Tidak |
 
 Jika `VITE_TELEGRAM_HANDLE` dikosongkan, fitur kontak akan disembunyikan.

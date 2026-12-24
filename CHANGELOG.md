@@ -8,12 +8,15 @@
 - **Harga hewan zakat.** Yang diminta sekarang harga hewan yang dizakatkan. Sebelumnya zakat 5 ekor unta (berupa kambing) dinilai dengan harga yang sama dengan unta.
 - **Harga emas isian sendiri** tidak lagi tertimpa saat aplikasi dibuka.
 - **Pilihan nisab perak** di Pengaturan sekarang benar-benar dipakai di Zakat Maal.
+- **Harga setengah ketik.** Harga emas dan perak disimpan setelah selesai mengetik. Angka yang tidak wajar, misalnya Rp2 per gram, ditolak.
 - Baris Hutang di hasil menampilkan angka yang kamu isi, walau hutangnya lebih besar dari harta.
 
 ### Baru
 
 - Kalkulator **zakat penghasilan**, bulanan atau tahunan, dengan nisab BAZNAS 2026 atau 85 gram emas murni.
 - Tombol untuk memakai angka BAZNAS 2026 di zakat fitrah dan fidyah. Begitu tahun berganti, aplikasi mengingatkan bahwa angkanya angka tahun lalu.
+- Zakat ternak bisa disimpan sebagai hewan, tanpa mengisi harga.
+- Penjelasan bahwa waktu zakat tambang punya dua pendapat.
 - Pilihan gabah atau beras di zakat pertanian.
 - Harga emas dan perak yang dipakai, beserta tanggalnya, tampil di bawah hasil.
 - Daftar peraturan yang dipakai di halaman Tentang.

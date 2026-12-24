@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { useSeo } from "@/lib/seo";
+import { ACUAN, angkaRibuan } from "@/lib/acuan";
 
 
 const sections = [
@@ -33,7 +34,7 @@ const sections = [
   {
     title: "Nisab & Kadar Zakat",
     content:
-      "Nisab zakat maal setara 85 gram emas murni. Nisab zakat penghasilan juga 85 gram emas; untuk 2026 BAZNAS menghitungnya dengan emas 14 karat, yaitu Rp7.640.144 per bulan. Kadar keduanya 2,5%. Untuk zakat fitrah, besarannya 2,5 kg (atau 3,5 liter) makanan pokok daerah setempat.",
+      `Nisab zakat maal setara 85 gram emas murni. Nisab zakat penghasilan juga 85 gram emas; untuk ${ACUAN.tahun} BAZNAS menghitungnya dengan emas 14 karat, yaitu Rp${angkaRibuan(ACUAN.nisabPenghasilanBulan)} per bulan. Kadar keduanya 2,5%. Untuk zakat fitrah, besarannya 2,5 kg (atau 3,5 liter) makanan pokok daerah setempat.`,
   },
   {
     title: "8 Golongan Penerima Zakat (Asnaf)",

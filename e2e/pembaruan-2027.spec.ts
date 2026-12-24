@@ -165,3 +165,77 @@ test("tautan bagikan dibuka dan nominalnya tidak ada di permintaan ke server", a
   expect(diminta.filter((u) => u.includes("share"))).toEqual([]);
   expect(diminta.filter((u) => u.includes("googleapis") || u.includes("gstatic"))).toEqual([]);
 });
+
+test.describe("Hasil tinjauan", () => {
+  test("riwayat penghasilan versi lama terbuka dengan jumlah yang sama", async ({ page }) => {
+    await hargaPalsu(page);
+    await page.addInitScript(() =>
+      localStorage.setItem("zakat-history", JSON.stringify([{
+        id: "lama", date: "1 Oktober 2026", type: "Penghasilan", amount: 3375000,
+        detail: [{ label: "Penghasilan Kena Zakat/th", value: "Rp 135.000.000" }],
+        inputs: { monthly: "12.000.000", bonus: "3.000.000", method: "netto", deduction: "1.000.000" },
+      }])));
+    await page.goto("/riwayat");
+    await page.getByText("Penghasilan").first().click();
+    await page.getByRole("button", { name: "Edit ulang" }).click();
+    await expect(page.getByLabel(/Gaji atau honor setahun/)).toHaveValue("144.000.000");
+    await expect(page.getByLabel(/Bonus dan penghasilan lain setahun/)).toHaveValue("3.000.000");
+    await expect(page.getByLabel(/Pengurang setahun/)).toHaveValue("12.000.000");
+  });
+
+  test("ternak tanpa harga tersimpan sebagai hewan", async ({ page }) => {
+    await page.goto("/zakat-peternakan");
+    await page.getByLabel("Jumlah (ekor)").fill("130");
+    await page.getByRole("button", { name: "Simpan ke Riwayat" }).click();
+    await expect(page.getByText("Tersimpan ke riwayat")).toBeVisible();
+    await page.goto("/riwayat");
+    await expect(page.getByRole("button", { name: /Lihat detail riwayat Peternakan 2 ekor kambing/ }).first()).toBeVisible();
+  });
+
+  test("nilai ternak di layar sama dengan di riwayat", async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem("zakat-roundup", "1"));
+    await page.goto("/zakat-peternakan");
+    await page.getByLabel("Jumlah (ekor)").fill("40");
+    await page.getByLabel(/Harga 1 ekor kambing/).fill("2500500");
+    await expect(page.getByText(/1 ekor kambing, senilai Rp\s2\.501\.000/)).toBeVisible();
+  });
+
+  test("harga di dua tab tidak saling menimpa", async ({ context }) => {
+    const a = await context.newPage();
+    const b = await context.newPage();
+    for (const p of [a, b]) {
+      await hargaPalsu(p);
+      await p.goto("/pengaturan");
+      await expect(p.locator("#gold-price")).toHaveValue("2.000.000,00");
+    }
+    await b.locator("#silver-price").fill("30000");
+    await b.locator("#silver-price").press("Enter");
+    await a.locator("#gold-price").fill("2500000");
+    await a.locator("#gold-price").press("Enter");
+    const simpanan = await a.evaluate(() => JSON.parse(localStorage.getItem("zakat-prices")!));
+    expect(simpanan).toMatchObject({ gold: 2500000, silver: 30000, source: "manual" });
+    await expect(a.locator("#silver-price")).toHaveValue("30.000,00");
+  });
+
+  test("harga setengah ketik dan harga tidak wajar tidak tersimpan", async ({ page }) => {
+    await hargaPalsu(page);
+    await page.goto("/pengaturan");
+    const emas = page.locator("#gold-price");
+    await expect(emas).toHaveValue("2.000.000,00");
+    await emas.fill("");
+    await emas.pressSequentially("2");
+    await emas.blur();
+    await expect(page.locator("#gold-price-error")).toContainText("tidak disimpan");
+    const simpanan = await page.evaluate(() => JSON.parse(localStorage.getItem("zakat-prices")!));
+    expect(simpanan).toMatchObject({ gold: 2000000, source: "online" });
+  });
+
+  test("harga tersimpan walau langsung pindah menu", async ({ page }) => {
+    await hargaPalsu(page);
+    await page.goto("/pengaturan");
+    await expect(page.locator("#gold-price")).toHaveValue("2.000.000,00");
+    await page.locator("#gold-price").fill("2440000");
+    await page.locator('header a[href="/"]').first().click();
+    await expect(page.getByTestId("harga-acuan")).toContainText("2.440.000");
+  });
+});

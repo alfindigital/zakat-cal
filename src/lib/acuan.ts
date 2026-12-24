@@ -1,8 +1,9 @@
 /**
  * Angka acuan resmi yang berganti tiap tahun.
  *
- * SATU-SATUNYA tempat angka tahunan disimpan. Saat BAZNAS menerbitkan
- * keputusan baru, ganti isi ACUAN di sini lalu jalankan `npm test`.
+ * Semua kode membaca angka tahunan dari sini. Berkas statis (index.html,
+ * public/llms.txt, README.md) harus diganti juga: `npm test` gagal dan
+ * menyebut berkasnya bila angkanya tertinggal.
  */
 export const ACUAN = {
   /** Tahun Masehi keputusan BAZNAS yang dipakai. */
@@ -18,6 +19,9 @@ export const ACUAN = {
   fidyahPerHari: 65_000,
   skFitrah: "Keputusan Ketua BAZNAS No. 14 Tahun 2026",
 } as const;
+
+/** 7640144 menjadi "7.640.144". */
+export const angkaRibuan = (n: number) => n.toLocaleString("id-ID");
 
 /** true bila tahun berjalan sudah melewati tahun acuan. */
 export function acuanLewatTahun(now: Date = new Date()): boolean {
@@ -40,12 +44,12 @@ export interface Rujukan {
 export const RUJUKAN: Rujukan[] = [
   {
     nama: "Peraturan Menteri Agama No. 52 Tahun 2014",
-    isi: "Nisab dan kadar emas, perak, uang, perniagaan, pertanian, tambang, rikaz, serta takaran zakat fitrah.",
+    isi: "Nisab dan kadar emas, perak, uang, perniagaan, pertanian, tambang, rikaz, serta takaran zakat fitrah. Untuk tambang, peraturan ini menunggu haul; jumhur ulama saat hasil diperoleh.",
     url: "https://peraturan.go.id/files/bn1830-2014.pdf",
   },
   {
     nama: "Peraturan Menteri Agama No. 69 Tahun 2015",
-    isi: "Tabel nisab dan zakat ternak yang berlaku sekarang.",
+    isi: "Tabel nisab dan zakat ternak. Untuk umur dan pilihan sapi, aplikasi memakai tabel fikih klasik yang lebih rinci.",
     url: "https://peraturan.go.id/files/bn1737-2015.pdf",
   },
   {
@@ -55,7 +59,7 @@ export const RUJUKAN: Rujukan[] = [
   },
   {
     nama: "Kajian Nisab Zakat Pendapatan dan Jasa 2026, BAZNAS",
-    isi: "Asal angka Rp7.640.144 per bulan: 85 gram emas 14 karat, harga rata-rata tahun 2025.",
+    isi: `Asal angka Rp${angkaRibuan(ACUAN.nisabPenghasilanBulan)} per bulan: 85 gram emas 14 karat, harga rata-rata tahun 2025.`,
     url: "https://baznas.go.id/assets/images/pustaka/pdf/Kajian_Nisab_Zakat_Pendapatan_dan_Jasa_2026.pdf",
   },
 ];

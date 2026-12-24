@@ -7,6 +7,7 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { calcZakatPenghasilan, getNisab, formatRupiah, addHistory, type PeriodePenghasilan } from "@/lib/zakat";
 import { ACUAN, acuanLewatTahun, catatanAcuan } from "@/lib/acuan";
 import { generateZakatPdf } from "@/lib/pdf-generator";
+import { teks, isianPenghasilan } from "@/lib/riwayat-lama";
 import { track } from "@/lib/analytics";
 import { formatNumberInput, parseFormattedNumber, formattedChange } from "@/lib/format";
 import { ResultCard, MobilePdfFab } from "./MobileCalcChrome";
@@ -23,17 +24,16 @@ interface Props {
 
 type DasarNisab = "baznas" | "emas";
 
-const teks = (v: unknown) => (typeof v === "string" ? v : "");
-
 const itemClass =
   "flex-1 text-sm h-10 rounded-md data-[state=on]:bg-primary data-[state=on]:text-primary-foreground font-semibold";
 
 export default function ZakatPenghasilan({ goldPrice, isActive, onCalculated, prefill }: Props) {
-  const [periode, setPeriode] = useState<PeriodePenghasilan>(() => (prefill?.periode === "tahun" ? "tahun" : "bulan"));
-  const [dasar, setDasar] = useState<DasarNisab>(() => (prefill?.dasar === "emas" ? "emas" : "baznas"));
-  const [pokok, setPokok] = useState(() => teks(prefill?.pokok));
-  const [lain, setLain] = useState(() => teks(prefill?.lain));
-  const [potongan, setPotongan] = useState(() => teks(prefill?.potongan));
+  const [awal] = useState(() => isianPenghasilan(prefill));
+  const [periode, setPeriode] = useState<PeriodePenghasilan>(() => (awal.periode === "tahun" ? "tahun" : "bulan"));
+  const [dasar, setDasar] = useState<DasarNisab>(() => (awal.dasar === "emas" ? "emas" : "baznas"));
+  const [pokok, setPokok] = useState(() => teks(awal.pokok));
+  const [lain, setLain] = useState(() => teks(awal.lain));
+  const [potongan, setPotongan] = useState(() => teks(awal.potongan));
   const [attempted, setAttempted] = useState(false);
 
   const pokokN = parseFormattedNumber(pokok);
@@ -116,7 +116,7 @@ export default function ZakatPenghasilan({ goldPrice, isActive, onCalculated, pr
 
   const hintBelum =
     periode === "bulan"
-      ? `Belum mencapai nisab sebulan, ${formatRupiah(result?.nisab ?? 0)}. Kalau penghasilanmu naik turun, hitung juga jumlah setahun: menurut fatwa MUI No. 3 Tahun 2003, penghasilan setahun yang mencapai nisab tetap wajib dizakati.`
+      ? `Belum mencapai nisab sebulan, ${formatRupiah(result?.nisab ?? 0)}. Kalau penghasilanmu naik turun, hitung juga jumlah setahun: menurut fatwa MUI No. 3 Tahun 2003, zakat tetap dikeluarkan jika penghasilan bersih setahun sudah cukup nisab.`
       : `Belum mencapai nisab setahun, ${formatRupiah(result?.nisab ?? 0)}.`;
 
   return (

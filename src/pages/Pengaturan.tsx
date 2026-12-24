@@ -18,6 +18,7 @@ import {
   saveNisabType,
   loadStoredPrices,
   saveStoredPrices,
+  hargaWajar,
   loadRoundUp,
   saveRoundUp,
   getNisab,
@@ -58,6 +59,9 @@ export default function Pengaturan() {
   const [roundUp, setRoundUp] = useState(() => loadRoundUp());
   const [refreshing, setRefreshing] = useState(false);
 
+  /** Harga yang sedang diketik dan belum disimpan. */
+  const draf = useRef<{ logam: NisabType; teks: string } | null>(null);
+
   const persistPrices = useCallback((gold: number, silver: number, source: PriceSource) => {
     saveStoredPrices(gold, silver, source);
     const m = loadStoredPrices();
@@ -69,10 +73,11 @@ export default function Pengaturan() {
     try {
       const g = await fetchMetalPrices();
       // Pengguna bisa saja mengisi harga sendiri selagi harga online dimuat.
-      if (silent && !bolehPerbaruiOtomatis()) return;
+      if (silent && (!bolehPerbaruiOtomatis() || draf.current)) return;
       if (!g) {
         if (!silent) toast.error("Gagal memuat harga online", { description: "Isi manual bila perlu." });
       } else {
+        draf.current = null;
         setGoldPrice(g.gold);
         setGoldInput(formatMetalPrice(g.gold));
         setGoldError(null);
@@ -100,35 +105,50 @@ export default function Pengaturan() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const validateMetalPrice = (value: string, label: string): string | null => {
-    const trimmed = value.trim();
-    if (!trimmed) return `${label} wajib diisi.`;
-    const num = parseQuantity(trimmed);
-    if (Number.isNaN(num)) return `${label} harus berupa angka.`;
-    if (num <= 0) return `${label} harus lebih dari 0.`;
-    return null;
-  };
+  // Disimpan saat selesai mengetik, bukan per huruf. Kalau per huruf, angka
+  // setengah jadi seperti "2" ikut tersimpan sebagai harga.
+  const simpanDraf = useCallback(() => {
+    const d = draf.current;
+    if (!d) return;
+    draf.current = null;
+    const setError = d.logam === "gold" ? setGoldError : setSilverError;
+    const angka = parseQuantity(d.teks);
+    if (!hargaWajar(angka, d.logam)) {
+      setError("Harga per gram ini tidak wajar, jadi tidak disimpan. Harga sebelumnya masih dipakai.");
+      return;
+    }
+    setGoldError(null);
+    setSilverError(null);
+    // Baca ulang harga tersimpan: logam satunya bisa saja diubah di tab lain.
+    const kini = loadStoredPrices();
+    const gold = d.logam === "gold" ? angka : kini.gold;
+    const silver = d.logam === "silver" ? angka : kini.silver;
+    setGoldPrice(gold);
+    setSilverPrice(silver);
+    if (d.logam === "gold") setSilverInput(formatMetalPrice(silver));
+    else setGoldInput(formatMetalPrice(gold));
+    persistPrices(gold, silver, "manual");
+  }, [persistPrices]);
 
-  const handleGoldChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    formattedChange(e, setGoldInput, (v) => formatQuantityInput(v, 2));
-    const err = validateMetalPrice(e.target.value, "Harga emas");
-    setGoldError(err);
-    if (!err) {
-      const num = parseQuantity(e.target.value);
-      setGoldPrice(num);
-      persistPrices(num, silverPrice, "manual");
-    }
-  };
-  const handleSilverChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    formattedChange(e, setSilverInput, (v) => formatQuantityInput(v, 2));
-    const err = validateMetalPrice(e.target.value, "Harga perak");
-    setSilverError(err);
-    if (!err) {
-      const num = parseQuantity(e.target.value);
-      setSilverPrice(num);
-      persistPrices(goldPrice, num, "manual");
-    }
-  };
+  // Pindah halaman atau menutup tab tidak selalu memicu blur.
+  useEffect(() => {
+    window.addEventListener("pagehide", simpanDraf);
+    return () => {
+      window.removeEventListener("pagehide", simpanDraf);
+      simpanDraf();
+    };
+  }, [simpanDraf]);
+
+  const ketikHarga = (logam: NisabType, setInput: (v: string) => void) => ({
+    onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
+      formattedChange(e, setInput, (v) => formatQuantityInput(v, 2));
+      draf.current = { logam, teks: e.target.value };
+    },
+    onBlur: simpanDraf,
+    onKeyDown: (e: React.KeyboardEvent) => {
+      if (e.key === "Enter") simpanDraf();
+    },
+  });
 
   const metalPrice = nisabType === "gold" ? goldPrice : silverPrice;
   const currentNisab = getNisab(metalPrice, nisabType);
@@ -234,7 +254,7 @@ export default function Pengaturan() {
                     type="text"
                     inputMode="decimal"
                     value={goldInput}
-                    onChange={handleGoldChange}
+                    {...ketikHarga("gold", setGoldInput)}
                     aria-invalid={goldError ? true : undefined}
                     aria-describedby={goldError ? "gold-price-error" : undefined}
                     className="h-12 border-border bg-muted pl-12 pr-4 text-base font-medium text-card-foreground placeholder:text-muted-foreground transition-shadow focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/25"
@@ -263,7 +283,7 @@ export default function Pengaturan() {
                     type="text"
                     inputMode="decimal"
                     value={silverInput}
-                    onChange={handleSilverChange}
+                    {...ketikHarga("silver", setSilverInput)}
                     aria-invalid={silverError ? true : undefined}
                     aria-describedby={silverError ? "silver-price-error" : undefined}
                     className="h-12 border-border bg-muted pl-12 pr-4 text-base font-medium text-card-foreground placeholder:text-muted-foreground transition-shadow focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/25"

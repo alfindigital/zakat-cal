@@ -4,7 +4,8 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { formatRupiah, addHistory } from "@/lib/zakat";
+import { formatRupiah, addHistory, roundZakat } from "@/lib/zakat";
+import { useRoundUp } from "@/lib/round-context";
 import {
   hitungTernak,
   hewanDipakai,
@@ -55,6 +56,7 @@ export default function ZakatPeternakan({ isActive, onCalculated, prefill }: Pro
   const [harga, setHarga] = useState(() => hargaAwal(prefill));
   const [pilih, setPilih] = useState<number>(() => (typeof prefill?.pilih === "number" ? prefill.pilih : 0));
   const [attempted, setAttempted] = useState(false);
+  const roundUp = useRoundUp();
 
   const jumlahN = parseFormattedNumber(jumlah);
   const result = useMemo(() => (jumlahN > 0 ? hitungTernak(jumlahN, type) : null), [jumlahN, type]);
@@ -83,12 +85,6 @@ export default function ZakatPeternakan({ isActive, onCalculated, prefill }: Pro
 
   const fields = [
     { id: "ternak-jumlah", label: "Jumlah ekor", invalid: jumlahN <= 0, message: "Isi jumlah ekor ternak." },
-    ...hewan.map((h) => ({
-      id: `ternak-harga-${h}`,
-      label: `Harga ${HEWAN_ZAKAT[h].nama}`,
-      invalid: !((hargaN[h] ?? 0) > 0),
-      message: "Isi harganya supaya nilai rupiahnya bisa disimpan.",
-    })),
   ];
   const salah = (id: string) => (attempted ? fields.find((f) => f.id === id && f.invalid) : undefined);
 
@@ -98,7 +94,13 @@ export default function ZakatPeternakan({ isActive, onCalculated, prefill }: Pro
     if (!result) return;
     const inputs: Record<string, unknown> = { type, jumlah, pilih: idx };
     for (const h of hewan) inputs[`harga:${h}`] = harga[h] ?? "";
-    addHistory({ type: "Peternakan", amount: nilai ?? 0, detail: detailRows, inputs });
+    addHistory({
+      type: "Peternakan",
+      amount: nilai ?? 0,
+      hewan: result.isWajib && nilai === null ? zakatHewan : undefined,
+      detail: detailRows,
+      inputs,
+    });
     onCalculated();
     track("save", { type: "Peternakan" });
     toast.success("Tersimpan ke riwayat");
@@ -168,6 +170,13 @@ export default function ZakatPeternakan({ isActive, onCalculated, prefill }: Pro
         </fieldset>
       )}
 
+      {type === "sapi" && hewan.length > 0 && (
+        <p className="text-[11px] leading-snug text-muted-foreground">
+          Umur dan pilihan sapi memakai tabel fikih klasik. Tabel Peraturan Menteri Agama No. 69 Tahun 2015 lebih
+          ringkas, dan berhenti di 3 ekor untuk ternak lebih dari 120 ekor.
+        </p>
+      )}
+
       {hewan.length > 0 && (
         <div className="space-y-2">
           <div className="grid gap-4 sm:grid-cols-2">
@@ -179,11 +188,8 @@ export default function ZakatPeternakan({ isActive, onCalculated, prefill }: Pro
                   <Input id={id} type="text" inputMode="numeric" placeholder="0"
                     value={harga[h] ?? ""}
                     onChange={(e) => formattedChange(e, (v) => setHarga((s) => ({ ...s, [h]: v })), formatNumberInput)}
-                    aria-invalid={!!salah(id)}
-                    aria-describedby={salah(id) ? `${id}-error` : undefined}
                     className="h-11 sm:h-10 text-base" />
                   <p className="text-[11px] text-muted-foreground">{HEWAN_ZAKAT[h].umur}</p>
-                  {attempted && <FieldError id={id} message={salah(id)?.message} />}
                 </div>
               );
             })}
@@ -208,7 +214,7 @@ export default function ZakatPeternakan({ isActive, onCalculated, prefill }: Pro
           <ResultCard
             rows={detailRows}
             amount={nilai ?? 0}
-            amountText={result.isWajib ? (nilai === null ? zakatHewan : `${zakatHewan}, senilai ${formatRupiah(nilai)}`) : undefined}
+            amountText={result.isWajib ? (nilai === null ? zakatHewan : `${zakatHewan}, senilai ${formatRupiah(roundZakat(nilai, roundUp))}`) : undefined}
             amountLabel="Zakat Ternak"
             isWajib={result.isWajib}
             statusLabel={result.isWajib ? "Wajib Zakat" : "Belum Wajib"}

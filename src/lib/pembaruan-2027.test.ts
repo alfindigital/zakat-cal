@@ -7,7 +7,11 @@ import {
   decodeSharedResult,
   DEFAULT_GOLD_PRICE,
   DEFAULT_PRICE_DATE,
+  addHistory,
   fetchMetalPrices,
+  getHistory,
+  importHistory,
+  teksZakat,
   loadNisabType,
   loadStoredPrices,
   readShareToken,
@@ -15,7 +19,12 @@ import {
   saveNisabType,
   saveStoredPrices,
 } from "./zakat";
-import { ACUAN, acuanLewatTahun, catatanAcuan } from "./acuan";
+import { ACUAN, acuanLewatTahun, angkaRibuan, catatanAcuan } from "./acuan";
+import { isianPenghasilan } from "./riwayat-lama";
+import { parseFormattedNumber } from "./format";
+import indexHtml from "../../index.html?raw";
+import llms from "../../public/llms.txt?raw";
+import readme from "../../README.md?raw";
 import { getIdulFitriInfo } from "./ramadhan";
 import { ALL_PAGES, SITE_URL, labelForZakatType } from "./seo";
 
@@ -151,4 +160,49 @@ describe("Halaman", () => {
     expect(labelForZakatType("Penghasilan")).toBe("Penghasilan");
   });
   it("alamat situs bukan contoh kosong", () => expect(SITE_URL).not.toContain("YOUR_DOMAIN"));
+});
+
+describe("Berkas statis ikut angka acuan", () => {
+  it.each([["index.html", indexHtml], ["public/llms.txt", llms], ["README.md", readme]])("%s memuat nisab penghasilan yang berlaku", (_, isi) => {
+    const nominal = isi.match(/Rp\s?\d{1,3}(?:\.\d{3}){2,}(?= per (?:bulan|tahun))/g) ?? [];
+    expect(nominal.length).toBeGreaterThan(0);
+    const sah = [ACUAN.nisabPenghasilanBulan, ACUAN.nisabPenghasilanTahun].map((n) => `Rp${angkaRibuan(n)}`);
+    for (const n of nominal) expect(sah).toContain(n);
+    expect(isi).toContain(String(ACUAN.tahun));
+  });
+});
+
+describe("Riwayat penghasilan versi lama", () => {
+  it("jumlah setahunnya sama dengan hitungan versi lama", () => {
+    // Versi lama: 12 jt x 12 + bonus setahun 3 jt - 1 jt x 12 = 135 jt.
+    const awal = isianPenghasilan({ monthly: "12.000.000", bonus: "3.000.000", method: "netto", deduction: "1.000.000" });
+    expect(awal).toMatchObject({ periode: "tahun", dasar: "emas", pokok: "144.000.000", lain: "3.000.000", potongan: "12.000.000" });
+    const n = (k: string) => parseFormattedNumber(awal[k] as string);
+    expect(calcZakatPenghasilan("tahun", n("pokok"), n("lain"), n("potongan"), 1).dasar).toBe(135_000_000);
+  });
+  it("metode bruto mengabaikan pengurang, isian baru tidak diubah", () => {
+    expect(isianPenghasilan({ monthly: "5.000.000", bonus: "", method: "bruto", deduction: "1.000.000" }).potongan).toBe("");
+    const baru = { periode: "bulan", pokok: "10.000.000" };
+    expect(isianPenghasilan(baru)).toBe(baru);
+    expect(isianPenghasilan()).toEqual({});
+  });
+});
+
+describe("Harga setengah ketik", () => {
+  it("harga Rp2 per gram dari versi lama diabaikan dan boleh diperbarui", () => {
+    saveStoredPrices(2, 24_800, "manual");
+    expect(loadStoredPrices()).toMatchObject({ gold: DEFAULT_GOLD_PRICE, source: "default" });
+    expect(bolehPerbaruiOtomatis()).toBe(true);
+  });
+});
+
+describe("Riwayat ternak tanpa harga", () => {
+  it("menampilkan hewannya, juga setelah cadangan dipulihkan", () => {
+    addHistory({ type: "Peternakan", amount: 0, hewan: "1 ekor kambing" });
+    const cadangan = getHistory();
+    expect(teksZakat(cadangan[0])).toBe("1 ekor kambing");
+    localStorage.clear();
+    importHistory(cadangan, "replace");
+    expect(teksZakat(getHistory()[0])).toBe("1 ekor kambing");
+  });
 });

@@ -66,9 +66,11 @@ export function loadStoredPrices(): StoredPrices {
     const raw = localStorage.getItem(PRICE_KEY);
     if (!raw) return fallback;
     const p = JSON.parse(raw) as Partial<StoredPrices>;
+    // Harga setengah ketik dari versi lama, misalnya Rp2 per gram.
+    if (!hargaWajar(p.gold, "gold") || !hargaWajar(p.silver, "silver")) return fallback;
     return {
-      gold: typeof p.gold === "number" && p.gold > 0 ? p.gold : DEFAULT_GOLD_PRICE,
-      silver: typeof p.silver === "number" && p.silver > 0 ? p.silver : DEFAULT_SILVER_PRICE,
+      gold: p.gold,
+      silver: p.silver,
       date: p.date || DEFAULT_PRICE_DATE,
       source: p.source || "manual",
     };
@@ -113,7 +115,11 @@ async function ambilJson(url: string): Promise<Record<string, unknown> | null> {
 }
 
 // Angka di luar rentang ini hampir pasti salah satuan, jadi dianggap gagal.
-const wajar = (n: number, min: number, max: number) => Number.isFinite(n) && n >= min && n <= max;
+const RENTANG_HARGA = { gold: [200_000, 50_000_000], silver: [2_000, 2_000_000] } as const;
+export function hargaWajar(n: unknown, logam: NisabType): n is number {
+  const [min, max] = RENTANG_HARGA[logam];
+  return typeof n === "number" && n >= min && n <= max;
+}
 
 /**
  * Harga emas dan perak dunia per gram dalam rupiah, atau null bila gagal.
@@ -128,7 +134,7 @@ export async function fetchMetalPrices(): Promise<MetalPrices | null> {
   const idr = Number((kurs?.rates as Record<string, unknown> | undefined)?.IDR);
   const gold = Math.round((Number(emas?.price) * idr) / GRAM_PER_TROY_OUNCE);
   const silver = Math.round((Number(perak?.price) * idr) / GRAM_PER_TROY_OUNCE);
-  if (!wajar(gold, 200_000, 50_000_000) || !wajar(silver, 2_000, 2_000_000)) return null;
+  if (!hargaWajar(gold, "gold") || !hargaWajar(silver, "silver")) return null;
   return { gold, silver };
 }
 
@@ -272,8 +278,9 @@ export function calcZakatPerniagaan(
 }
 
 // ===== Zakat Pertanian =====
-// Nisab 653 kg gabah (PMA 52/2014 pasal 14). Peraturan yang sama menyamakan
-// 653 kg gabah dengan 524 kg beras. Kadar 10% tadah hujan, 5% irigasi.
+// Nisab 653 kg gabah (PMA 52/2014 pasal 14). Pasal itu tidak menyebut beras.
+// Padanan 524 kg beras diambil dari pasal 26 peraturan yang sama, tentang
+// zakat pendapatan. Kadar 10% tadah hujan, 5% irigasi.
 // Tidak ada haul: dibayar saat panen.
 export type BentukPanen = "gabah" | "beras";
 export const NISAB_PANEN_KG: Record<BentukPanen, number> = { gabah: 653, beras: 524 };
@@ -303,7 +310,8 @@ export function calcZakatRikaz(nilaiHarta: number) {
 }
 
 // ===== Zakat Ma'din (Hasil Tambang) =====
-// Jumhur: nisab 85g emas, kadar 2.5%. Tidak perlu haul.
+// Nisab 85g emas, kadar 2,5% (PMA 52/2014 pasal 21). Waktunya berbeda: pasal
+// 22 menulis setelah haul, jumhur ulama saat hasil diperoleh.
 export function calcZakatMadin(nilaiHasilTambang: number, goldPrice: number) {
   const nisab = NISAB_GOLD_GRAMS * goldPrice;
   const isWajib = nilaiHasilTambang >= nisab;
@@ -332,6 +340,8 @@ export interface ZakatHistory {
   date: string;
   type: ZakatType;
   amount: number;
+  /** Zakat ternak yang disimpan tanpa harga, misalnya "1 ekor kambing". */
+  hewan?: string;
   /** Optional snapshot of the calculation breakdown, for re-export / review. */
   detail?: HistoryDetailRow[];
   /** Optional user-supplied note/label. */
@@ -383,6 +393,9 @@ export function historyItemDate(item: ZakatHistory): Date {
   }
   return new Date(0);
 }
+
+/** Yang ditampilkan di riwayat: hewan bila tanpa harga, selain itu rupiah. */
+export const teksZakat = (h: Pick<ZakatHistory, "amount" | "hewan">) => h.hewan ?? formatRupiah(h.amount);
 
 const STORAGE_KEY = "zakat-history";
 const HISTORY_EVENT = "zakat-history-changed";
@@ -443,6 +456,7 @@ export function importHistory(items: ZakatHistory[], mode: "merge" | "replace" =
       date: typeof i.date === "string" ? i.date : todayId(),
       type: i.type,
       amount: i.amount,
+      hewan: typeof i.hewan === "string" ? i.hewan : undefined,
       detail: Array.isArray(i.detail) ? i.detail : undefined,
       label: typeof i.label === "string" ? i.label : undefined,
       inputs: i.inputs && typeof i.inputs === "object" ? i.inputs : undefined,

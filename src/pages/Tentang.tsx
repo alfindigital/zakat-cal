@@ -70,6 +70,7 @@ export default function Tentang() {
           <p>Semua perhitungan dilakukan sepenuhnya di perangkat Anda (browser). Angka penghasilan dan harta yang Anda masukkan <span className="text-foreground font-medium">tidak pernah dikirim ke server mana pun</span>. Riwayat hanya disimpan di penyimpanan lokal perangkat dan bisa Anda ekspor/hapus kapan saja.</p>
           <p>Saat dibuka, aplikasi meminta harga emas, perak, dan kurs ke gold-api.com dan exchangerate-api.com. Yang dikirim hanya permintaan harga. Ini bisa dimatikan di Pengaturan.</p>
           <p>Tautan dari tombol Bagikan memuat nominal zakat Anda, jadi siapa pun yang menerima tautannya bisa membacanya.</p>
+          <p>Situs resmi ZakatCal dihosting di Lovable, yang menambahkan skrip statistik pengunjung miliknya sendiri.</p>
         </CardContent>
       </Card>
 

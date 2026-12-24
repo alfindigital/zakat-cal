@@ -28,6 +28,7 @@ import {
   type ZakatHistory,
   type ZakatType,
   formatRupiah,
+  teksZakat,
   getHistory,
   removeHistory,
   removeHistoryMany,
@@ -38,7 +39,7 @@ import {
   historyItemDate,
 } from "@/lib/zakat";
 
-import { generateZakatPdf } from "@/lib/pdf-generator";
+import { generateRiwayatPdf } from "@/lib/pdf-generator";
 // Recharts is heavy — load the chart lazily so it stays out of the initial bundle.
 const ZakatChart = lazy(() => import("./ZakatChart"));
 import HistoryDetailDialog from "./HistoryDetailDialog";
@@ -85,7 +86,7 @@ function HistoryItem({
 }) {
   const [revealed, setRevealed] = useState(false);
   const Icon = TYPE_ICON[h.type] ?? Briefcase;
-  const itemLabel = `${labelForZakatType(h.type)} ${formatRupiah(h.amount)} (${h.date})`;
+  const itemLabel = `${labelForZakatType(h.type)} ${teksZakat(h)} (${h.date})`;
 
   return (
     <div data-history-id={h.id} className="relative overflow-hidden rounded-lg">
@@ -145,7 +146,7 @@ function HistoryItem({
               )}
             </div>
             <p className="font-semibold text-sm sm:text-base text-primary truncate mt-0.5">
-              {formatRupiah(h.amount)}
+              {teksZakat(h)}
             </p>
             <p className="text-[10px] sm:text-xs text-muted-foreground">{h.date}</p>
           </div>
@@ -254,7 +255,7 @@ export default function ZakatRiwayat({ history, onChanged }: Props) {
           h.type,
           labelForZakatType(h.type),
           h.label,
-          formatRupiah(h.amount),
+          teksZakat(h),
           ...(h.detail?.flatMap((d) => [d.label, d.value]) ?? []),
         ]
           .filter(Boolean)
@@ -369,7 +370,7 @@ export default function ZakatRiwayat({ history, onChanged }: Props) {
     onChanged();
 
     toast.success("Riwayat dihapus", {
-      description: `${labelForZakatType(item.type)} • ${formatRupiah(item.amount)}`,
+      description: `${labelForZakatType(item.type)} • ${teksZakat(item)}`,
       duration: 5000,
       action: {
         label: "Urungkan",
@@ -383,7 +384,7 @@ export default function ZakatRiwayat({ history, onChanged }: Props) {
   };
 
   const handleExportPdf = (item: ZakatHistory) => {
-    generateZakatPdf(labelForZakatType(item.type), item.detail ?? [], item.amount, item.amount > 0).catch(() =>
+    generateRiwayatPdf(item).catch(() =>
       toast.error("Gagal membuat PDF"),
     );
   };

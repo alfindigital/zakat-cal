@@ -10,9 +10,9 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { FileDown, Pencil, ExternalLink } from "lucide-react";
-import { formatRupiah, type ZakatHistory } from "@/lib/zakat";
+import { teksZakat, type ZakatHistory } from "@/lib/zakat";
 import { getPageByTab, labelForZakatType } from "@/lib/seo";
-import { generateZakatPdf } from "@/lib/pdf-generator";
+import { generateRiwayatPdf } from "@/lib/pdf-generator";
 import { toast } from "sonner";
 
 interface Props {
@@ -68,7 +68,7 @@ export default function HistoryDetailDialog({ item, open, onOpenChange }: Props)
   };
 
   const handleExportPdf = () => {
-    generateZakatPdf(labelForZakatType(item.type), item.detail ?? [], item.amount, item.amount > 0).catch(() =>
+    generateRiwayatPdf(item).catch(() =>
       toast.error("Gagal membuat PDF"),
     );
   };
@@ -84,7 +84,7 @@ export default function HistoryDetailDialog({ item, open, onOpenChange }: Props)
             <span className="text-xs text-muted-foreground">{item.date}</span>
           </div>
           <DialogTitle className="text-xl text-primary tabular-nums">
-            {formatRupiah(item.amount)}
+            {teksZakat(item)}
           </DialogTitle>
           <DialogDescription>
             Rincian perhitungan yang tersimpan di riwayat.

@@ -5,7 +5,8 @@
  * klasik. Keduanya sama untuk kambing dan unta. Untuk sapi 30 sampai 59 ekor,
  * peraturan hanya menulis "1 ekor anak sapi betina"; fikih klasik membedakan
  * tabi' (30 sampai 39) dan musinnah (40 sampai 59). Yang dipakai di sini
- * pembagian klasik, karena lebih rinci dan jumlah ekornya tetap sama.
+ * pembagian klasik, karena lebih rinci dan jumlah ekornya tetap sama. Di
+ * atas 120 ekor peraturan berhenti di 3 ekor; pembagian klasik terus bertambah.
  */
 export type LivestockType = "kambing" | "sapi" | "unta";
 

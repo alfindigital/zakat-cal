@@ -98,6 +98,12 @@ export default function ZakatPertanian({ isActive, onCalculated, prefill }: Prop
             </ToggleGroupItem>
           ))}
         </ToggleGroup>
+        {bentuk === "beras" && (
+          <p className="text-[11px] leading-snug text-muted-foreground">
+            Peraturan Menteri Agama menulis 653 kg gabah. Angka 524 kg beras adalah padanannya, jadi hitung dalam gabah
+            bila hasilmu mendekati batas.
+          </p>
+        )}
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">

@@ -1,4 +1,7 @@
 import { useEffect } from "react";
+import { ACUAN, angkaRibuan } from "@/lib/acuan";
+
+const NISAB_BULAN = `Rp${angkaRibuan(ACUAN.nisabPenghasilanBulan)}`;
 
 export const SITE_URL: string =
   (import.meta.env.VITE_SITE_URL as string | undefined) ?? "https://zakat.alfindigital.com";
@@ -52,16 +55,16 @@ export const ZAKAT_PAGES: ZakatPage[] = [
     slug: "zakat-penghasilan",
     tab: "penghasilan",
     label: "Penghasilan",
-    title: "Kalkulator Zakat Penghasilan 2026: Gaji Bulanan | ZakatCal",
+    title: `Kalkulator Zakat Penghasilan ${ACUAN.tahun}: Gaji Bulanan | ZakatCal`,
     description:
-      "Hitung zakat gaji dan penghasilan 2,5%. Nisab BAZNAS 2026 Rp7.640.144 per bulan, atau pakai 85 gram emas murni. Bisa bulanan atau tahunan.",
+      `Hitung zakat gaji dan penghasilan 2,5%. Nisab BAZNAS ${ACUAN.tahun} ${NISAB_BULAN} per bulan, atau pakai 85 gram emas murni. Bisa bulanan atau tahunan.`,
     h1: "Kalkulator Zakat Penghasilan",
     intro:
       "Zakat gaji, honor, dan penghasilan jasa. Kadarnya 2,5% bila penghasilan mencapai batas wajib. Bisa dihitung sebulan atau setahun.",
     sections: [
       {
         heading: "Kenapa ada dua batas wajib?",
-        body: "Peraturan Menteri Agama menulis 85 gram emas. Untuk 2026, BAZNAS menghitungnya dengan harga emas 14 karat, sehingga batasnya Rp7.640.144 per bulan. Dengan emas murni batasnya lebih tinggi. Pilih yang kamu ikuti.",
+        body: `Peraturan Menteri Agama menulis 85 gram emas. Untuk ${ACUAN.tahun}, BAZNAS menghitungnya dengan harga emas 14 karat, sehingga batasnya ${NISAB_BULAN} per bulan. Dengan emas murni batasnya lebih tinggi. Pilih yang kamu ikuti.`,
       },
       {
         heading: "Sudah dizakati, lalu ditabung?",
@@ -92,10 +95,10 @@ export const ZAKAT_PAGES: ZakatPage[] = [
     label: "Pertanian",
     title: "Kalkulator Zakat Pertanian (Hasil Panen) 5%/10% — ZakatCal",
     description:
-      "Hitung zakat pertanian dari hasil panen. Nisab 653 kg gabah atau 524 kg beras, kadar 10% (tadah hujan) atau 5% (irigasi/berbiaya), dibayar saat panen tanpa haul.",
+      "Hitung zakat pertanian dari hasil panen. Nisab 653 kg gabah atau sekitar 524 kg beras, kadar 10% (tadah hujan) atau 5% (irigasi/berbiaya), dibayar saat panen tanpa haul.",
     h1: "Kalkulator Zakat Pertanian",
     intro:
-      "Zakat pertanian wajib saat panen bila hasil mencapai nisab 653 kg gabah (5 wasaq), setara 524 kg beras. Kadarnya 10% untuk lahan tadah hujan dan 5% bila pengairan berbiaya.",
+      "Zakat pertanian wajib saat panen bila hasil mencapai nisab 653 kg gabah (5 wasaq), atau sekitar 524 kg bila sudah menjadi beras. Kadarnya 10% untuk lahan tadah hujan dan 5% bila pengairan berbiaya.",
     sections: [
       {
         heading: "5% atau 10%?",
@@ -109,7 +112,7 @@ export const ZAKAT_PAGES: ZakatPage[] = [
     label: "Peternakan",
     title: "Zakat Peternakan: Unta, Sapi, Kambing | ZakatCal",
     description:
-      "Hitung zakat hewan ternak unta, sapi/kerbau, dan kambing/domba sesuai tabel nisab Peraturan Menteri Agama No. 69 Tahun 2015. Tampil hewan yang wajib dikeluarkan dan nilainya.",
+      "Hitung zakat hewan ternak unta, sapi/kerbau, dan kambing/domba dari tabel Peraturan Menteri Agama No. 69 Tahun 2015 dan fikih klasik. Tampil hewan yang wajib dikeluarkan dan nilainya.",
     h1: "Kalkulator Zakat Peternakan",
     intro:
       "Zakat ternak mengikuti tabel nisab: kambing/domba mulai 40 ekor, sapi/kerbau 30 ekor, dan unta 5 ekor, dengan haul satu tahun.",
@@ -149,8 +152,8 @@ export const ZAKAT_PAGES: ZakatPage[] = [
       "Ma'din adalah hasil tambang seperti emas, perak, dan mineral. Menurut pendapat jumhur, nisabnya setara 85 gram emas dengan kadar 2,5%.",
     sections: [
       {
-        heading: "Dibayar saat diperoleh",
-        body: "Zakat ma'din ditunaikan ketika hasil tambang diperoleh, tanpa menunggu haul. Masukkan nilai hasil tambang untuk menghitung kewajibannya.",
+        heading: "Kapan dibayar?",
+        body: "Menurut jumhur ulama, saat hasil tambang diperoleh. Peraturan Menteri Agama No. 52 Tahun 2014 pasal 22 menulis setelah mencapai haul, yaitu dimiliki setahun. Jumlah zakatnya sama.",
       },
     ],
   },

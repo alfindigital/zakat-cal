@@ -1,4 +1,5 @@
-import { formatRupiah, roundZakat } from "@/lib/zakat";
+import { formatRupiah, roundZakat, type ZakatHistory } from "@/lib/zakat";
+import { labelForZakatType } from "@/lib/seo";
 import { WA_NUMBER } from "@/lib/contact";
 
 interface PdfRow {
@@ -17,6 +18,16 @@ const INK = { r: 30, g: 41, b: 46 } as const;
 const MUTED = { r: 100, g: 116, b: 120 } as const;
 const BORDER = { r: 210, g: 218, b: 214 } as const;
 const SURFACE = { r: 240, g: 247, b: 243 } as const;
+
+/** PDF dari satu catatan riwayat. */
+export const generateRiwayatPdf = (h: ZakatHistory) =>
+  generateZakatPdf(
+    labelForZakatType(h.type),
+    h.detail ?? [],
+    h.amount,
+    h.amount > 0 || !!h.hewan,
+    h.hewan ? "berupa hewan di atas" : undefined,
+  );
 
 export async function generateZakatPdf(type: string, rows: PdfRow[], rawAmount: number, isWajib: boolean, amountText?: string) {
   const zakatAmount = roundZakat(rawAmount);
