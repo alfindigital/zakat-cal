@@ -29,6 +29,9 @@ test.describe("Beranda — visual regression", () => {
           /* ignore */
         }
       });
+      // Harga dunia dan hitung mundur Ramadhan berubah tiap hari, jadi dibekukan.
+      await page.route(/gold-api\.com|exchangerate-api\.com/, (r) => r.abort());
+      await page.clock.setFixedTime(new Date("2026-12-24T05:00:00Z"));
       await page.setViewportSize({ width: vp.width, height: vp.height });
       await page.goto("/");
 
