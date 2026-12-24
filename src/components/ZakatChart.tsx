@@ -44,7 +44,8 @@ export default function ZakatChart({ history }: Props) {
 
   const total = useMemo(() => history.reduce((s, h) => s + h.amount, 0), [history]);
 
-  if (total === 0) return null;
+  // Hewan tanpa harga tidak punya rupiah untuk digambar.
+  if (history.every((h) => h.hewan)) return null;
 
   const renderBar = () => (
     <div className="w-full h-[160px]">
