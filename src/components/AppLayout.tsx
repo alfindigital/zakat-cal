@@ -78,7 +78,7 @@ export function AppLayout() {
           />
         </span>
         <span
-          className={`w-full truncate text-center text-[10px] leading-none font-semibold transition-colors ${
+          className={`w-full truncate text-center text-[10px] leading-tight font-semibold transition-colors ${
             active ? "text-primary-foreground" : "text-primary-foreground/90"
           }`}
         >
@@ -110,7 +110,7 @@ export function AppLayout() {
               Zakat<span className="text-primary">Cal</span>
             </span>
           </Link>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-0 min-[380px]:gap-2">
             <Button
               asChild
               variant="ghost"
@@ -184,7 +184,7 @@ export function AppLayout() {
               />
             </span>
             <span
-              className={`w-full truncate text-center text-[10px] leading-none font-semibold ${
+              className={`w-full truncate text-center text-[10px] leading-tight font-semibold ${
                 moreActive ? "text-primary-foreground" : "text-primary-foreground/90"
               }`}
             >

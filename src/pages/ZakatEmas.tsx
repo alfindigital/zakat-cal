@@ -18,9 +18,9 @@ const sections = [
     body: "Rumusnya sederhana: (berat emas dalam gram × harga emas per gram) × 2,5%.",
     list: [
       "Timbang total emas simpanan Anda dalam gram (misal 100 gram).",
-      "Pastikan sudah melewati nisab 85 gram dan haul 1 tahun hijriyah.",
-      "Kalikan dengan harga emas per gram hari ini (misal Rp1.500.000) → Rp150.000.000.",
-      "Kalikan 2,5% → zakat yang wajib dikeluarkan Rp3.750.000.",
+      "Pastikan sudah mencapai nisab 85 gram dan haul 1 tahun hijriyah.",
+      "Kalikan dengan harga emas per gram hari ini (misal Rp2.000.000) → Rp200.000.000.",
+      "Kalikan 2,5% → zakat yang wajib dikeluarkan Rp5.000.000.",
     ],
   },
   {
@@ -99,7 +99,7 @@ export default function ZakatEmas() {
       <Card>
         <CardContent className="px-4 py-4 sm:px-6 sm:py-5 space-y-3 text-xs sm:text-sm">
           <p className="text-muted-foreground leading-relaxed">
-            Kalkulator Zakat Maal ZakatCal sudah memakai harga emas per gram terkini, jadi
+            Kalkulator Zakat Maal ZakatCal memakai harga emas dunia per gram yang diperbarui saat dibuka, jadi
             Anda cukup memasukkan berat emas dalam gram. Pelajari juga{" "}
             <Link to="/panduan-zakat" className="text-primary underline underline-offset-4">
               panduan zakat lengkap

@@ -17,7 +17,7 @@ const sections = [
       "Merdeka — Bukan hamba sahaya (konteks historis).",
       "Baligh & Berakal — Sudah dewasa dan berakal sehat.",
       "Mencapai Nisab — Harta mencapai batas minimum yang ditetapkan syariat (setara 85 gram emas untuk zakat maal).",
-      "Haul — Harta telah dimiliki selama satu tahun hijriyah penuh (kecuali zakat pertanian dan rikaz).",
+      "Haul — Harta telah dimiliki selama satu tahun hijriyah penuh (kecuali zakat penghasilan, pertanian, dan rikaz).",
       "Milik Penuh — Harta dimiliki secara penuh dan tidak terikat utang pokok.",
     ],
   },
@@ -27,13 +27,13 @@ const sections = [
     list: [
       "Zakat Fitrah — Wajib dikeluarkan sebelum shalat Idul Fitri, sebesar 2,5 kg makanan pokok per jiwa.",
       "Zakat Maal (Harta) — Dikeluarkan atas harta yang mencapai nisab dan haul, meliputi tabungan, emas, perak, investasi, dan aset produktif.",
-      "Zakat penghasilan/profesi termasuk bagian dari zakat maal — gaji dan pendapatan rutin dihitung bersama harta simpanan pada kalkulator Zakat Maal.",
+      "Zakat Penghasilan — 2,5% dari gaji, honor, dan penghasilan jasa yang mencapai nisab. Dibayar saat diterima, tanpa menunggu haul.",
     ],
   },
   {
     title: "Nisab & Kadar Zakat",
     content:
-      "Nisab zakat maal dan penghasilan setara dengan 85 gram emas murni. Kadar zakatnya adalah 2,5% dari total harta/penghasilan yang memenuhi syarat. Untuk zakat fitrah, besarannya 2,5 kg (atau 3,5 liter) makanan pokok daerah setempat.",
+      "Nisab zakat maal setara 85 gram emas murni. Nisab zakat penghasilan juga 85 gram emas; untuk 2026 BAZNAS menghitungnya dengan emas 14 karat, yaitu Rp7.640.144 per bulan. Kadar keduanya 2,5%. Untuk zakat fitrah, besarannya 2,5 kg (atau 3,5 liter) makanan pokok daerah setempat.",
   },
   {
     title: "8 Golongan Penerima Zakat (Asnaf)",
@@ -52,7 +52,7 @@ const sections = [
   {
     title: "Waktu Pembayaran",
     content:
-      "Zakat maal dan penghasilan dapat dibayarkan kapan saja setelah memenuhi syarat nisab dan haul. Zakat fitrah wajib dibayarkan sebelum shalat Idul Fitri, dan paling utama di akhir bulan Ramadhan.",
+      "Zakat maal dibayar setelah mencapai nisab dan haul. Zakat penghasilan dibayar saat penghasilan diterima, atau dikumpulkan setahun. Zakat fitrah wajib dibayarkan sebelum shalat Idul Fitri, dan paling utama di akhir bulan Ramadhan.",
   },
 ];
 

@@ -5,17 +5,35 @@
 
 Kalkulator zakat untuk Muslim yang ingin tahu berapa zakat yang harus dibayar: harta, penghasilan, fitrah, sampai fidyah. Gratis, tanpa login, dan bisa dijalankan sendiri.
 
-**Coba langsung: https://zakat-cal.lovable.app**
+**Coba langsung: https://zakat.alfindigital.com**
 
-> Hasil hitungan adalah estimasi untuk membantu, bukan fatwa. Salurkan zakat lewat amil atau lembaga tepercaya.
+> Hasil hitungan adalah estimasi untuk membantu, bukan fatwa. Aplikasi ini belum diperiksa BAZNAS atau ulama. Salurkan zakat lewat amil atau lembaga tepercaya.
 
 ## Yang bisa dilakukan
 
-- Zakat maal (nisab emas/perak, haul), zakat penghasilan/profesi, perniagaan, pertanian, peternakan, rikaz dan ma'din.
-- Zakat fitrah per jiwa (mode beras atau uang) dan fidyah.
-- Harga emas bisa diperbarui dari internet atas permintaanmu (memakai gold-api.com dan exchangerate-api.com), atau diisi manual.
-- Riwayat hitungan, ekspor hasil ke PDF, mode gelap/terang.
-- Angka harta dan penghasilan yang kamu isi tidak dikirim ke server; riwayat disimpan di browser. Situs di Lovable menambahkan skrip statistik pengunjung miliknya sendiri.
+- **Zakat penghasilan** bulanan atau tahunan, dengan nisab BAZNAS 2026 (Rp7.640.144 per bulan) atau 85 gram emas murni.
+- **Zakat maal** dari tabungan, emas, perak, investasi, dan properti, dikurangi hutang.
+- **Zakat ternak** kambing, sapi, dan unta. Tampil hewan yang wajib dikeluarkan, lengkap dengan pilihannya.
+- Zakat perniagaan, pertanian (gabah atau beras), rikaz, dan ma'din.
+- Zakat fitrah per jiwa (beras atau uang) dan fidyah, dengan angka BAZNAS 2026 sekali tekan.
+- Pengingat haul, riwayat hitungan, hasil dalam PDF, mode gelap dan terang.
+
+## Dari mana angkanya
+
+| Hitungan | Sumber |
+|---|---|
+| Emas, perak, perniagaan, pertanian, tambang, rikaz, fitrah | [Peraturan Menteri Agama 52/2014](https://peraturan.go.id/files/bn1830-2014.pdf) |
+| Ternak | [Peraturan Menteri Agama 69/2015](https://peraturan.go.id/files/bn1737-2015.pdf) dan tabel fikih klasik |
+| Nisab penghasilan | [Peraturan Menteri Agama 31/2019](https://peraturan.go.id/files/bn1503-2019.pdf) dan [kajian BAZNAS 2026](https://baznas.go.id/assets/images/pustaka/pdf/Kajian_Nisab_Zakat_Pendapatan_dan_Jasa_2026.pdf) |
+
+Angka yang berganti tiap tahun ada di satu berkas: [`src/lib/acuan.ts`](src/lib/acuan.ts). Angka BAZNAS 2027 belum terbit saat terakhir dicek, 24 Desember 2026.
+
+## Privasi
+
+- Angka harta dan penghasilan tidak dikirim ke server. Riwayat disimpan di browser.
+- Saat dibuka, aplikasi meminta harga emas, perak, dan kurs ke gold-api.com dan exchangerate-api.com. Ini bisa dimatikan di Pengaturan, dan harga bisa diisi sendiri.
+- Tautan dari tombol Bagikan memuat nominal zakat, jadi terbaca oleh penerimanya.
+- Situs di Lovable menambahkan skrip statistik pengunjung miliknya sendiri.
 
 ## Jalankan di komputer sendiri
 
@@ -26,7 +44,7 @@ npm install
 npm run dev
 ```
 
-Buka http://localhost:5173. Build produksi: `npm run build`, pratinjau: `npm run preview`. Butuh Node.js 18+. Pengaturan opsional (tombol kontak) ada di bagian Konfigurasi.
+Buka http://localhost:8080. Build produksi: `npm run build`, pratinjau: `npm run preview`. Butuh Node.js 20+. Pengaturan opsional (tombol kontak) ada di bagian Konfigurasi.
 
 ---
 
@@ -36,6 +54,7 @@ Salin `.env.example` ke `.env` lalu isi nilainya:
 
 | Variabel | Deskripsi | Wajib |
 |---|---|---|
+| `VITE_SITE_URL` | Alamat situsmu, untuk pratinjau tautan dan mesin pencari | Tidak |
 | `VITE_TELEGRAM_HANDLE` | Handle Telegram untuk tombol "Hubungi Amil" | Tidak |
 
 Jika `VITE_TELEGRAM_HANDLE` dikosongkan, fitur kontak akan disembunyikan.
@@ -51,7 +70,7 @@ zakat-cal/
 │   │   ├── ui/            # shadcn/ui primitives
 │   │   └── Zakat*.tsx     # Kalkulator per jenis zakat (Maal, Fitrah, dst.)
 │   ├── hooks/             # Custom React hooks
-│   ├── lib/               # Utilitas (logika hitung zakat, format, kontak)
+│   ├── lib/               # Rumus zakat, angka acuan tahunan, format
 │   ├── pages/             # Halaman aplikasi (React Router)
 │   │   ├── Index.tsx      # Halaman utama - semua kalkulator
 │   │   ├── Riwayat.tsx    # Riwayat perhitungan
@@ -74,17 +93,17 @@ zakat-cal/
 | Teknologi | Versi | Peran |
 |---|---|---|
 | [React](https://react.dev) | 18 | UI framework |
-| [Vite](https://vitejs.dev) | 5 | Build tool & dev server |
+| [Vite](https://vitejs.dev) | 6 | Build tool & dev server |
 | [TypeScript](https://www.typescriptlang.org) | 5 | Type safety |
-| [React Router](https://reactrouter.com) | 6 | Client-side routing |
+| [React Router](https://reactrouter.com) | 7 | Client-side routing |
 | [shadcn/ui](https://ui.shadcn.com) | latest | UI components (Radix UI + Tailwind) |
 | [Tailwind CSS](https://tailwindcss.com) | 3 | Styling |
 | [TanStack Query](https://tanstack.com/query) | 5 | Server state management |
 | [React Hook Form](https://react-hook-form.com) | 7 | Form handling |
-| [Zod](https://zod.dev) | 3 | Schema validation |
+| [Zod](https://zod.dev) | 4 | Schema validation |
 | [jsPDF](https://github.com/parallax/jsPDF) | 4 | PDF export |
 | [Framer Motion](https://www.framer.com/motion) | 12 | Animasi |
-| [Vitest](https://vitest.dev) | 3 | Unit testing |
+| [Vitest](https://vitest.dev) | 4 | Unit testing |
 | [Playwright](https://playwright.dev) | 1 | E2E & accessibility testing |
 
 ---

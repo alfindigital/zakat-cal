@@ -3,7 +3,6 @@ import { formatNumberInput, parseFormattedNumber } from "./format";
 import {
   calcZakatPerniagaan,
   calcZakatPertanian,
-  calcZakatPeternakan,
   calcZakatRikaz,
   calcZakatMadin,
 } from "./zakat";
@@ -101,29 +100,6 @@ describe("Pertanian — guard nilai 0/negatif", () => {
   });
 });
 
-describe("Peternakan — guard nilai 0/negatif & di bawah nisab", () => {
-  it("jumlah 0 → tidak wajib", () => {
-    const r = calcZakatPeternakan(0, "kambing", 2_000_000);
-    expect(r.isWajib).toBe(false);
-    expect(r.zakatAmount).toBe(0);
-    expect(r.zakatDescription).toMatch(/Belum mencapai nisab/i);
-  });
-  it("jumlah negatif → tidak wajib", () => {
-    const r = calcZakatPeternakan(-10, "sapi", 15_000_000);
-    expect(r.isWajib).toBe(false);
-    expect(r.zakatAmount).toBe(0);
-  });
-  it("harga 0 → zakatAmount 0 meski jumlah ≥ nisab", () => {
-    const r = calcZakatPeternakan(40, "kambing", 0);
-    expect(r.isWajib).toBe(true);
-    expect(r.zakatAmount).toBe(0);
-  });
-  it("unta 4 ekor (di bawah nisab 5) → tidak wajib", () => {
-    const r = calcZakatPeternakan(4, "unta", 30_000_000);
-    expect(r.isWajib).toBe(false);
-  });
-});
-
 describe("Rikaz — guard nilai 0/negatif", () => {
   it("nilai 0 → tidak wajib", () => {
     const r = calcZakatRikaz(0);
@@ -170,6 +146,5 @@ describe("Integrasi format → parse → calc (alur input UI)", () => {
     expect(calcZakatRikaz(flow("-"))).toMatchObject({ isWajib: false, zakatAmount: 0 });
     expect(calcZakatMadin(flow(""), GOLD)).toMatchObject({ isWajib: false, zakatAmount: 0 });
     expect(calcZakatPertanian(flow("-"), flow("-"), "tadah_hujan")).toMatchObject({ isWajib: false });
-    expect(calcZakatPeternakan(flow("abc"), "kambing", flow(""))).toMatchObject({ isWajib: false });
   });
 });

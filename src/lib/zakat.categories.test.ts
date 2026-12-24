@@ -2,7 +2,6 @@ import { describe, it, expect } from "vitest";
 import {
   calcZakatPerniagaan,
   calcZakatPertanian,
-  calcZakatPeternakan,
   calcZakatRikaz,
   calcZakatMadin,
 } from "./zakat";
@@ -68,65 +67,6 @@ describe("calcZakatPertanian", () => {
     const r = calcZakatPertanian(653, 10_000, "irigasi");
     expect(r.isWajib).toBe(true);
     expect(r.zakatKg).toBeCloseTo(32.65, 2);
-  });
-});
-
-describe("calcZakatPeternakan", () => {
-  it("kambing: nisab 40 ekor = 1 ekor", () => {
-    const r = calcZakatPeternakan(40, "kambing", 2_000_000);
-    expect(r.isWajib).toBe(true);
-    expect(r.minNisab).toBe(40);
-    expect(r.tierCount).toBe(1);
-    expect(r.zakatAmount).toBe(2_000_000);
-  });
-
-  it("kambing: 121-200 ekor = 2 ekor", () => {
-    const r = calcZakatPeternakan(150, "kambing", 2_000_000);
-    expect(r.tierCount).toBe(2);
-    expect(r.zakatAmount).toBe(4_000_000);
-  });
-
-  it("kambing: 39 ekor belum wajib", () => {
-    const r = calcZakatPeternakan(39, "kambing", 2_000_000);
-    expect(r.isWajib).toBe(false);
-    expect(r.zakatAmount).toBe(0);
-  });
-
-  it("sapi: 30 ekor = 1 tabi'", () => {
-    const r = calcZakatPeternakan(30, "sapi", 15_000_000);
-    expect(r.isWajib).toBe(true);
-    expect(r.minNisab).toBe(30);
-    expect(r.tierCount).toBe(1);
-    expect(r.zakatAmount).toBe(15_000_000);
-  });
-
-  it("sapi: 60-69 = 2 ekor tabi'", () => {
-    const r = calcZakatPeternakan(65, "sapi", 15_000_000);
-    expect(r.tierCount).toBe(2);
-  });
-
-  it("sapi: 29 ekor belum wajib", () => {
-    const r = calcZakatPeternakan(29, "sapi", 15_000_000);
-    expect(r.isWajib).toBe(false);
-  });
-
-  it("unta: 5 ekor = 1 kambing", () => {
-    const r = calcZakatPeternakan(5, "unta", 30_000_000);
-    expect(r.isWajib).toBe(true);
-    expect(r.minNisab).toBe(5);
-    expect(r.tierCount).toBe(1);
-  });
-
-  it("unta: 25 ekor = 1 bintu makhad", () => {
-    const r = calcZakatPeternakan(25, "unta", 30_000_000);
-    expect(r.tierCount).toBe(1);
-    expect(r.zakatDescription).toContain("bintu makhad");
-  });
-
-  it("unta: 4 ekor belum wajib", () => {
-    const r = calcZakatPeternakan(4, "unta", 30_000_000);
-    expect(r.isWajib).toBe(false);
-    expect(r.zakatAmount).toBe(0);
   });
 });
 

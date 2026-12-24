@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 
 export const SITE_URL: string =
-  (import.meta.env.VITE_SITE_URL as string | undefined) ?? "https://YOUR_DOMAIN";
+  (import.meta.env.VITE_SITE_URL as string | undefined) ?? "https://zakat.alfindigital.com";
 export const SITE_NAME = "ZakatCal";
 const OG_IMAGE = `${SITE_URL}/og-image.jpg`;
 
@@ -49,6 +49,27 @@ export const ZAKAT_PAGES: ZakatPage[] = [
     ],
   },
   {
+    slug: "zakat-penghasilan",
+    tab: "penghasilan",
+    label: "Penghasilan",
+    title: "Kalkulator Zakat Penghasilan 2026: Gaji Bulanan | ZakatCal",
+    description:
+      "Hitung zakat gaji dan penghasilan 2,5%. Nisab BAZNAS 2026 Rp7.640.144 per bulan, atau pakai 85 gram emas murni. Bisa bulanan atau tahunan.",
+    h1: "Kalkulator Zakat Penghasilan",
+    intro:
+      "Zakat gaji, honor, dan penghasilan jasa. Kadarnya 2,5% bila penghasilan mencapai batas wajib. Bisa dihitung sebulan atau setahun.",
+    sections: [
+      {
+        heading: "Kenapa ada dua batas wajib?",
+        body: "Peraturan Menteri Agama menulis 85 gram emas. Untuk 2026, BAZNAS menghitungnya dengan harga emas 14 karat, sehingga batasnya Rp7.640.144 per bulan. Dengan emas murni batasnya lebih tinggi. Pilih yang kamu ikuti.",
+      },
+      {
+        heading: "Sudah dizakati, lalu ditabung?",
+        body: "Tabungan yang tersisa dan mengendap setahun dihitung lagi di Zakat Maal. Itu zakat atas simpanan, bukan zakat gaji yang sama. Sebagian ulama hanya mewajibkan zakat simpanan, jadi tanyakan ke ustadz yang kamu percaya bila ragu.",
+      },
+    ],
+  },
+  {
     slug: "zakat-perniagaan",
     tab: "perniagaan",
     label: "Perniagaan",
@@ -71,10 +92,10 @@ export const ZAKAT_PAGES: ZakatPage[] = [
     label: "Pertanian",
     title: "Kalkulator Zakat Pertanian (Hasil Panen) 5%/10% — ZakatCal",
     description:
-      "Hitung zakat pertanian dari hasil panen. Nisab 653 kg, kadar 10% (tadah hujan) atau 5% (irigasi/berbiaya), dibayar saat panen tanpa haul.",
+      "Hitung zakat pertanian dari hasil panen. Nisab 653 kg gabah atau 524 kg beras, kadar 10% (tadah hujan) atau 5% (irigasi/berbiaya), dibayar saat panen tanpa haul.",
     h1: "Kalkulator Zakat Pertanian",
     intro:
-      "Zakat pertanian wajib saat panen bila hasil mencapai nisab 653 kg (5 wasaq). Kadarnya 10% untuk lahan tadah hujan dan 5% bila pengairan berbiaya.",
+      "Zakat pertanian wajib saat panen bila hasil mencapai nisab 653 kg gabah (5 wasaq), setara 524 kg beras. Kadarnya 10% untuk lahan tadah hujan dan 5% bila pengairan berbiaya.",
     sections: [
       {
         heading: "5% atau 10%?",
@@ -88,7 +109,7 @@ export const ZAKAT_PAGES: ZakatPage[] = [
     label: "Peternakan",
     title: "Zakat Peternakan: Unta, Sapi, Kambing | ZakatCal",
     description:
-      "Hitung zakat hewan ternak unta, sapi/kerbau, dan kambing/domba sesuai tabel nisab klasik. Estimasi nilai zakat dalam rupiah.",
+      "Hitung zakat hewan ternak unta, sapi/kerbau, dan kambing/domba sesuai tabel nisab Peraturan Menteri Agama No. 69 Tahun 2015. Tampil hewan yang wajib dikeluarkan dan nilainya.",
     h1: "Kalkulator Zakat Peternakan",
     intro:
       "Zakat ternak mengikuti tabel nisab: kambing/domba mulai 40 ekor, sapi/kerbau 30 ekor, dan unta 5 ekor, dengan haul satu tahun.",
@@ -177,7 +198,7 @@ export const ALL_PAGES: ZakatPage[] = [...ZAKAT_PAGES, FIDYAH_PAGE];
 export const HOME_SEO = {
   title: "ZakatCal - Kalkulator Zakat Online Gratis",
   description:
-    "ZakatCal — kalkulator zakat online gratis untuk menghitung zakat maal, fitrah, perniagaan, pertanian, peternakan, rikaz & ma'din sesuai syariat Islam.",
+    "ZakatCal — kalkulator zakat online gratis untuk menghitung zakat maal, penghasilan, fitrah, perniagaan, pertanian, peternakan, rikaz & ma'din sesuai syariat Islam.",
 };
 
 /**
@@ -185,7 +206,7 @@ export const HOME_SEO = {
  * titles and filters using the SAME wording as the nav/drawer labels.
  */
 export const ZAKAT_TYPE_LABELS: Record<string, string> = {
-  Penghasilan: "Maal",
+  Penghasilan: "Penghasilan",
   Maal: "Maal",
   Fitrah: "Fitrah",
   Perniagaan: "Perniagaan",

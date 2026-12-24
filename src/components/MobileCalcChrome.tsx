@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { formatRupiah, roundZakat, buildShareUrl, type ZakatType } from "@/lib/zakat";
-import { buildZakatWaHref } from "@/lib/contact";
+import { buildZakatWaHref, TELEGRAM_BASE } from "@/lib/contact";
 import { useRoundUp } from "@/lib/round-context";
 import { track } from "@/lib/analytics";
 import { LembagaZakatCta } from "./LembagaZakatCta";
@@ -25,6 +25,8 @@ interface Props {
   onDownload: () => void;
   /** Zakat type — drives the prefilled WhatsApp message + analytics. */
   waType?: ZakatType;
+  /** Pengganti angka rupiah, misalnya zakat ternak yang berupa hewan. */
+  amountText?: string;
   /** Shown when status is "not wajib" to explain why. */
   notWajibHint?: string;
 }
@@ -37,6 +39,7 @@ export function ResultCard({
   statusLabel,
   onDownload,
   waType,
+  amountText,
   notWajibHint,
 }: Props) {
   const isMobile = useIsMobile();
@@ -44,16 +47,17 @@ export function ResultCard({
   const [open, setOpen] = useState(false);
   // Apply the ihtiyat rounding reactively for the visible amount + CTA.
   const amount = roundZakat(rawAmount, roundUp);
-  const showWa = !!waType && isWajib && amount > 0;
+  const showLembaga = !!waType && !!isWajib;
+  const showWa = showLembaga && amount > 0 && !!TELEGRAM_BASE;
 
   const handleShare = async () => {
     const shareUrl =
       waType && amount > 0 && typeof location !== "undefined"
         ? buildShareUrl(location.href, { type: waType, amount, label: amountLabel })
         : typeof location !== "undefined"
-          ? location.href
+          ? location.href.split(/[?#]/)[0]
           : undefined;
-    const text = `Estimasi zakat ${waType ?? ""}: ${formatRupiah(amount)} (via ZakatCal)`;
+    const text = `Estimasi zakat ${waType ?? ""}: ${amountText ?? formatRupiah(amount)} (via ZakatCal)`;
     track("share", { type: waType ?? "zakat" });
     try {
       if (navigator.share) {
@@ -115,9 +119,9 @@ export function ResultCard({
             initial={{ scale: 0.85, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             transition={{ type: "spring", stiffness: 300, damping: 20 }}
-            className="text-3xl sm:text-2xl font-bold text-primary tabular-nums mt-1 leading-tight break-words"
+            className={`${amountText ? "text-xl" : "text-3xl sm:text-2xl"} font-bold text-primary tabular-nums mt-1 leading-tight break-words`}
           >
-            {formatRupiah(amount)}
+            {amountText ?? formatRupiah(amount)}
           </motion.p>
         </div>
         {!isWajib && notWajibHint && (
@@ -129,7 +133,7 @@ export function ResultCard({
       {WaCta}
 
       {/* Legitimate zakat institutions — only show once the calc says wajib. */}
-      {showWa && <LembagaZakatCta waType={waType} />}
+      {showLembaga && <LembagaZakatCta waType={waType} />}
 
 
 
@@ -167,9 +171,9 @@ export function ResultCard({
               >
                 <div className="border-t pt-3 space-y-2">
                   {rows.map((r) => (
-                    <div key={r.label} className="flex items-center justify-between text-sm">
+                    <div key={r.label} className="flex items-start justify-between gap-4 text-sm">
                       <span className="text-muted-foreground">{r.label}</span>
-                      <span className="font-medium tabular-nums">{r.value}</span>
+                      <span className="font-medium tabular-nums text-right break-words min-w-0">{r.value}</span>
                     </div>
                   ))}
                 </div>
@@ -180,9 +184,9 @@ export function ResultCard({
       ) : (
         <div className="border-t pt-3 space-y-2">
           {rows.map((r) => (
-            <div key={r.label} className="flex items-center justify-between text-sm">
+            <div key={r.label} className="flex items-start justify-between gap-4 text-sm">
               <span className="text-muted-foreground">{r.label}</span>
-              <span className="font-medium tabular-nums">{r.value}</span>
+              <span className="font-medium tabular-nums text-right break-words min-w-0">{r.value}</span>
             </div>
           ))}
           <div className="flex gap-2 mt-2">

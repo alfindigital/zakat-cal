@@ -4,7 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { calcZakatPertanian, formatRupiah, addHistory, type IrrigationType } from "@/lib/zakat";
+import { calcZakatPertanian, formatRupiah, addHistory, type IrrigationType, type BentukPanen, NISAB_PANEN_KG } from "@/lib/zakat";
 import { generateZakatPdf } from "@/lib/pdf-generator";
 import { track } from "@/lib/analytics";
 import { formatNumberInput, parseFormattedNumber, formatQuantityInput, parseQuantity, formattedChange } from "@/lib/format";
@@ -23,6 +23,7 @@ export default function ZakatPertanian({ isActive, onCalculated, prefill }: Prop
   const [hasilKg, setHasilKg] = useState<string>(() => (prefill?.hasilKg as string) ?? "");
   const [hargaKg, setHargaKg] = useState<string>(() => (prefill?.hargaKg as string) ?? "");
   const [irr, setIrr] = useState<IrrigationType>(() => (prefill?.irr as IrrigationType) ?? "tadah_hujan");
+  const [bentuk, setBentuk] = useState<BentukPanen>(() => (prefill?.bentuk === "beras" ? "beras" : "gabah"));
   const [attempted, setAttempted] = useState(false);
 
 
@@ -31,14 +32,14 @@ export default function ZakatPertanian({ isActive, onCalculated, prefill }: Prop
   const canCalc = hasilN > 0 && hargaN > 0;
 
   const result = useMemo(
-    () => (canCalc ? calcZakatPertanian(hasilN, hargaN, irr) : null),
-    [canCalc, hasilN, hargaN, irr],
+    () => (canCalc ? calcZakatPertanian(hasilN, hargaN, irr, bentuk) : null),
+    [canCalc, hasilN, hargaN, irr, bentuk],
   );
 
   const detailRows = result
     ? [
         { label: "Nilai Panen", value: formatRupiah(result.totalValue) },
-        { label: "Nisab", value: `${result.nisabKg} kg` },
+        { label: "Nisab", value: `${result.nisabKg} kg ${bentuk}` },
         { label: "Kadar", value: `${(result.rate * 100).toFixed(0)}%` },
         { label: "Zakat (kg)", value: `${result.zakatKg.toLocaleString("id-ID")} kg` },
       ]
@@ -53,7 +54,7 @@ export default function ZakatPertanian({ isActive, onCalculated, prefill }: Prop
     setAttempted(true);
     if (focusFirstInvalid(fields)) return;
     if (!result) return;
-    addHistory({ type: "Pertanian", amount: result.zakatAmount, detail: detailRows, inputs: { hasilKg, hargaKg, irr } });
+    addHistory({ type: "Pertanian", amount: result.zakatAmount, detail: detailRows, inputs: { hasilKg, hargaKg, irr, bentuk } });
     onCalculated();
     track("save", { type: "Pertanian" });
     toast.success("Tersimpan ke riwayat");
@@ -67,7 +68,7 @@ export default function ZakatPertanian({ isActive, onCalculated, prefill }: Prop
       { label: "Harga per kg", value: formatRupiah(hargaN) },
       { label: "Nilai Panen", value: formatRupiah(result.totalValue) },
       { label: "Jenis Pengairan", value: irr === "tadah_hujan" ? "Tadah Hujan (10%)" : "Irigasi/Biaya (5%)" },
-      { label: "Nisab", value: `${result.nisabKg} kg` },
+      { label: "Nisab", value: `${result.nisabKg} kg ${bentuk}` },
       { label: "Zakat (kg)", value: `${result.zakatKg.toLocaleString("id-ID")} kg` },
     ], result.zakatAmount, result.isWajib).catch(() => toast.error("Gagal membuat PDF"));
   };
@@ -84,6 +85,18 @@ export default function ZakatPertanian({ isActive, onCalculated, prefill }: Prop
           <ToggleGroupItem value="irigasi" className="flex-1 text-sm h-10 rounded-md data-[state=on]:bg-primary data-[state=on]:text-primary-foreground font-semibold">
             💧 Irigasi/Biaya (5%)
           </ToggleGroupItem>
+        </ToggleGroup>
+      </div>
+      <div className="space-y-2">
+        <Label className="text-sm text-muted-foreground font-medium">Ditimbang Sebagai (dan Nisabnya)</Label>
+        <ToggleGroup type="single" value={bentuk} onValueChange={(v) => v && setBentuk(v as BentukPanen)}
+          aria-label="Hasil ditimbang sebagai"
+          className="w-full gap-0 rounded-lg border border-border/60 p-0.5">
+          {(["gabah", "beras"] as const).map((b) => (
+            <ToggleGroupItem key={b} value={b} className="flex-1 text-sm h-10 rounded-md data-[state=on]:bg-primary data-[state=on]:text-primary-foreground font-semibold">
+              {b === "gabah" ? "Gabah" : "Beras"} ({NISAB_PANEN_KG[b]} kg)
+            </ToggleGroupItem>
+          ))}
         </ToggleGroup>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
@@ -123,7 +136,7 @@ export default function ZakatPertanian({ isActive, onCalculated, prefill }: Prop
             amountLabel="Zakat yang Harus Dibayar"
             isWajib={result.isWajib}
             statusLabel={result.isWajib ? "Wajib Zakat" : "Belum Wajib"}
-            notWajibHint={`Hasil panen belum mencapai nisab ${result.nisabKg} kg.`}
+            notWajibHint={`Hasil panen belum mencapai nisab ${result.nisabKg} kg ${bentuk}.`}
             onDownload={handleDownload}
             waType="Pertanian"
           />

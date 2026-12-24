@@ -1,6 +1,7 @@
 import {
   Briefcase,
   Wallet,
+  Banknote,
   Wheat,
   Store,
   Sprout,
@@ -15,6 +16,7 @@ type IconType = typeof Briefcase;
 
 export const TAB_ICONS: Record<string, IconType> = {
   maal: Wallet,
+  penghasilan: Banknote,
   perniagaan: Store,
   pertanian: Sprout,
   peternakan: Beef,
@@ -26,7 +28,7 @@ export const TAB_ICONS: Record<string, IconType> = {
 
 // 4 most common types are always visible (bottom bar on mobile);
 // the rest open via the shared "Lainnya" drawer.
-export const PRIMARY_TABS = ["maal", "fitrah", "perniagaan", "pertanian"];
+export const PRIMARY_TABS = ["maal", "penghasilan", "fitrah", "perniagaan"];
 
 export const labelForTab = (tab: string) =>
   ALL_PAGES.find((p) => p.tab === tab)?.label ?? tab;

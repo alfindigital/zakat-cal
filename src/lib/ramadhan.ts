@@ -42,19 +42,12 @@ function toHijri(date: Date): HijriParts | null {
   }
 }
 
-/** Find the Gregorian Date whose Hijri equivalent is 1 Syawal `hijriYear`. */
-function findGregorianForSyawal1(hijriYear: number): Date | null {
-  // Anchor: pick any date and step forward day-by-day until we find 1 Syawal.
-  // Ramadhan/Syawal always lands in a predictable ~30-day window relative to
-  // the Gregorian year, so we scan a 400-day window starting today.
-  const start = new Date();
-  start.setHours(12, 0, 0, 0);
+/** 1 Syawal terdekat mulai dari `start` (hari itu sendiri ikut dihitung). */
+function nextSyawal1(start: Date): { date: Date; hijriYear: number } | null {
   for (let i = 0; i < 400; i++) {
     const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i, 12);
     const h = toHijri(d);
-    if (h && h.year === hijriYear && h.month === 10 && h.day === 1) return d;
-    // Also handle year rollover — the *next* Idul Fitri belongs to hijriYear+? 
-    if (h && h.month === 10 && h.day === 1 && h.year >= hijriYear) return d;
+    if (h && h.month === 10 && h.day === 1) return { date: d, hijriYear: h.year };
   }
   return null;
 }
@@ -73,16 +66,15 @@ export interface IdulFitriInfo {
 export function getIdulFitriInfo(now: Date = new Date()): IdulFitriInfo | null {
   const today = toHijri(now);
   if (!today) return null;
-  // Target = the *next* 1 Syawal. If we're already past 1 Syawal this year,
-  // the scan will keep going and land on next year's Syawal automatically.
-  const target = findGregorianForSyawal1(today.year);
-  if (!target) return null;
+  const next = nextSyawal1(now);
+  if (!next) return null;
+  const target = next.date;
   const msPerDay = 86_400_000;
   const startOfDay = (d: Date) => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
   const daysLeft = Math.round((startOfDay(target) - startOfDay(now)) / msPerDay);
   return {
     daysLeft,
-    hijriYear: today.year,
+    hijriYear: next.hijriYear,
     target,
     inRamadhan: today.month === 9,
   };

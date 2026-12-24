@@ -1,13 +1,15 @@
 import { useEffect, useState, useCallback, useRef, useMemo } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import {
-  fetchGoldPrice,
+  fetchMetalPrices,
+  bolehPerbaruiOtomatis,
+  loadNisabType,
+  readShareToken,
   getHistory,
   subscribeHistory,
   loadStoredPrices,
   saveStoredPrices,
   loadRoundUp,
-  getNisab,
   formatRupiah,
   migrateStorage,
   decodeSharedResult,
@@ -16,6 +18,8 @@ import {
 } from "@/lib/zakat";
 import { getHaulReminders, haulEndDate, daysUntil } from "@/lib/haul";
 import { RoundUpContext } from "@/lib/round-context";
+import HargaAcuan from "@/components/HargaAcuan";
+import ZakatPenghasilan from "@/components/ZakatPenghasilan";
 import ZakatMaal from "@/components/ZakatMaal";
 import ZakatFitrah from "@/components/ZakatFitrah";
 import ZakatPerniagaan from "@/components/ZakatPerniagaan";
@@ -39,15 +43,18 @@ import { TAB_ICONS, pathForTab, tabForPath as tabForPathShared } from "@/compone
 
 const tabForPath = (pathname: string) => tabForPathShared(pathname) ?? "maal";
 
+/** Kalkulator yang hasilnya bergantung pada harga emas. */
+const TAB_PAKAI_EMAS = ["maal", "penghasilan", "perniagaan", "madin"];
+
 const Index = () => {
   const location = useLocation();
   const navigate = useNavigate();
 
   const stored = useMemo(() => loadStoredPrices(), []);
   const [goldPrice, setGoldPrice] = useState(stored.gold);
-  const [silverPrice] = useState(stored.silver);
+  const [silverPrice, setSilverPrice] = useState(stored.silver);
   const [priceMeta, setPriceMeta] = useState<{ date: string; source: PriceSource }>({ date: stored.date, source: stored.source });
-  const [nisabType] = useState<NisabType>("gold");
+  const [nisabType] = useState<NisabType>(() => loadNisabType());
   const [roundUp] = useState(() => loadRoundUp());
   const [history, setHistory] = useState(getHistory());
   
@@ -134,27 +141,27 @@ const Index = () => {
   const refreshGoldPrice = useCallback(async (silent = false) => {
     setRefreshing(true);
     try {
-      const g = await fetchGoldPrice();
-      if (g.isDefault) {
-        toast.error("Gagal memuat harga online", { description: "Memakai harga tersimpan." });
+      const g = await fetchMetalPrices();
+      // Pengguna bisa saja mengisi harga sendiri selagi harga online dimuat.
+      if (silent && !bolehPerbaruiOtomatis()) return;
+      if (!g) {
+        // Diam saat dibuka tanpa internet: tanggal harga sudah tampil di layar.
+        if (!silent) toast.error("Gagal memuat harga online", { description: "Memakai harga tersimpan." });
       } else {
-        setGoldPrice(g.price);
-        persistPrices(g.price, silverPrice, "online");
+        setGoldPrice(g.gold);
+        setSilverPrice(g.silver);
+        persistPrices(g.gold, g.silver, "online");
         if (!silent) {
-          toast.success("Harga emas diperbarui", { description: `Rp ${formatMetalPrice(g.price)} / gram` });
+          toast.success("Harga emas dan perak diperbarui", { description: `Emas Rp ${formatMetalPrice(g.gold)} / gram` });
         }
       }
-    } catch {
-      toast.error("Gagal memuat harga emas");
     } finally {
       setRefreshing(false);
       setPullDistance(0);
     }
-  }, [silverPrice, persistPrices]);
+  }, [persistPrices]);
 
 
-  const metalPrice = nisabType === "gold" ? goldPrice : silverPrice;
-  const currentNisab = getNisab(metalPrice, nisabType);
   const refreshHistory = useCallback(() => setHistory(getHistory()), []);
 
   // Real-time sync: same-tab mutations + cross-tab `storage` events.
@@ -179,36 +186,35 @@ const Index = () => {
     migrateStorage();
   }, []);
 
-  // Always auto-fetch latest gold price on mount (silent: no repeated toast).
+  // Perbarui harga saat dibuka, kecuali pengguna memakai harga sendiri.
   const autoFetchedRef = useRef(false);
   useEffect(() => {
     if (autoFetchedRef.current) return;
     autoFetchedRef.current = true;
-    refreshGoldPrice(true);
+    if (bolehPerbaruiOtomatis()) refreshGoldPrice(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
 
 
-  // Parse ?share=... deep-link and greet the visitor with the shared result.
+  // Baca tautan #share=... lalu tampilkan hasil yang dibagikan.
   const sharedGreeted = useRef(false);
   useEffect(() => {
     if (sharedGreeted.current) return;
-    const params = new URLSearchParams(location.search);
-    const token = params.get("share");
+    const token = readShareToken(location.search, location.hash);
     if (!token) return;
     const shared = decodeSharedResult(token);
     if (!shared) return;
     sharedGreeted.current = true;
     toast.success(`Hasil zakat dibagikan: ${shared.type}`, {
-      description: `${formatRupiah(shared.amount)}${shared.label ? ` — ${shared.label}` : ""}`,
+      description: `${formatRupiah(shared.amount)}${shared.label ? ` (${shared.label})` : ""}`,
       duration: 8000,
     });
     // Clean the URL so refresh doesn't re-toast.
     const cleaned = new URL(window.location.href);
     cleaned.searchParams.delete("share");
-    window.history.replaceState({}, "", cleaned.pathname + cleaned.search + cleaned.hash);
-  }, [location.search]);
+    window.history.replaceState({}, "", cleaned.pathname + cleaned.search);
+  }, [location.search, location.hash]);
 
 
   // Pull-to-refresh handlers (mobile only)
@@ -225,7 +231,11 @@ const Index = () => {
   };
   const onTouchEnd = () => {
     if (!isMobile) return;
-    if (pullDistance > 60 && !refreshing) {
+    if (pullDistance > 60 && !refreshing && loadStoredPrices().source === "manual") {
+      // Gerakan ini mudah tidak sengaja, jadi jangan sampai menimpa harga isian sendiri.
+      setPullDistance(0);
+      toast.info("Harga emas isianmu tetap dipakai", { description: "Untuk memakai harga dunia, buka Pengaturan." });
+    } else if (pullDistance > 60 && !refreshing) {
       refreshGoldPrice();
     } else {
       setPullDistance(0);
@@ -240,6 +250,8 @@ const Index = () => {
     switch (tab) {
       case "maal":
         return <ZakatMaal goldPrice={goldPrice} silverPrice={silverPrice} nisabType={nisabType} isActive={isActive} onCalculated={refreshHistory} prefill={p} />;
+      case "penghasilan":
+        return <ZakatPenghasilan goldPrice={goldPrice} isActive={isActive} onCalculated={refreshHistory} prefill={p} />;
       case "perniagaan":
         return <ZakatPerniagaan goldPrice={goldPrice} isActive={isActive} onCalculated={refreshHistory} prefill={p} />;
       case "pertanian":
@@ -261,9 +273,9 @@ const Index = () => {
 
 
   // Tablet & desktop nav: one segmented bar holding every zakat category.
-  // md = icon-only squares (all 8 fit in one row), lg+ = icon + label.
+  // md = icon-only squares (all 9 fit in one row), lg+ = icon + label.
   const desktopPill = (active: boolean) =>
-    `inline-flex items-center justify-center gap-2 rounded-full h-10 w-10 lg:w-auto lg:flex-1 lg:px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${active ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:bg-background hover:text-foreground"}`;
+    `inline-flex items-center justify-center gap-1.5 rounded-full h-10 w-10 lg:w-auto lg:flex-auto lg:px-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${active ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:bg-background hover:text-foreground"}`;
 
 
   const pullToRefreshSlot = isMobile && (pullDistance > 0 || refreshing) ? (
@@ -288,7 +300,7 @@ const Index = () => {
         {pullToRefreshSlot}
 
           <nav aria-label="Kategori zakat" className="hidden md:flex justify-center w-full md:mb-8">
-            <div className="inline-flex items-center gap-1 rounded-full border border-border/60 bg-muted/60 p-1 lg:w-full lg:max-w-5xl">
+            <div className="inline-flex items-center gap-1 rounded-full border border-border/60 bg-muted/60 p-1 lg:w-full lg:max-w-6xl">
               {ALL_PAGES.map((page) => {
                 const Icon = TAB_ICONS[page.tab] ?? Briefcase;
                 const active = activeTab === page.tab;
@@ -328,6 +340,15 @@ const Index = () => {
                     className="mt-4 md:mt-5"
                   >
                     {renderCalc(activeTab)}
+                    {TAB_PAKAI_EMAS.includes(activeTab) && (
+                      <HargaAcuan
+                        gold={goldPrice}
+                        silver={silverPrice}
+                        meta={priceMeta}
+                        tampilPerak={activeTab === "maal"}
+                        memuat={refreshing}
+                      />
+                    )}
                   </motion.div>
                 </AnimatePresence>
               </CardContent>

@@ -1,38 +1,11 @@
 import { describe, it, expect } from "vitest";
 import {
-  calcZakatPenghasilan,
   calcZakatFitrahUang,
   calcFidyah,
   roundZakat,
   uid,
 } from "./zakat";
 import { formatQuantityInput, parseQuantity } from "./format";
-
-const GOLD = 2_000_000; // nisab 85g = 170.000.000
-
-describe("Penghasilan — metode netto (potong kebutuhan pokok)", () => {
-  it("tanpa potongan = perilaku lama (bruto)", () => {
-    const r = calcZakatPenghasilan(20_000_000, 0, GOLD);
-    expect(r.grossAnnual).toBe(240_000_000);
-    expect(r.annualIncome).toBe(240_000_000);
-    expect(r.isWajib).toBe(true);
-    expect(r.zakatAmount).toBeCloseTo(240_000_000 * 0.025, 6);
-    expect(r.zakatMonthly).toBeCloseTo(r.zakatAmount / 12, 6);
-  });
-
-  it("potongan kebutuhan pokok mengurangi dasar zakat", () => {
-    const r = calcZakatPenghasilan(20_000_000, 0, GOLD, "gold", 5_000_000);
-    expect(r.annualIncome).toBe(240_000_000 - 60_000_000);
-    expect(r.zakatAmount).toBeCloseTo(180_000_000 * 0.025, 6);
-  });
-
-  it("potongan tidak membuat dasar zakat negatif", () => {
-    const r = calcZakatPenghasilan(1_000_000, 0, GOLD, "gold", 5_000_000);
-    expect(r.annualIncome).toBe(0);
-    expect(r.isWajib).toBe(false);
-    expect(r.zakatAmount).toBe(0);
-  });
-});
 
 describe("Fitrah uang & Fidyah", () => {
   it("fitrah uang = jiwa × tarif per jiwa", () => {

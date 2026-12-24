@@ -6,10 +6,16 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import HaulReminder from "@/components/HaulReminder";
+import { teksSumberHarga } from "@/lib/harga";
 
 import { toast } from "sonner";
 import {
-  fetchGoldPrice,
+  fetchMetalPrices,
+  bolehPerbaruiOtomatis,
+  loadAutoUpdate,
+  saveAutoUpdate,
+  loadNisabType,
+  saveNisabType,
   loadStoredPrices,
   saveStoredPrices,
   loadRoundUp,
@@ -47,7 +53,8 @@ export default function Pengaturan() {
     date: stored.date,
     source: stored.source,
   });
-  const [nisabType, setNisabType] = useState<NisabType>("gold");
+  const [nisabType, setNisabType] = useState<NisabType>(() => loadNisabType());
+  const [autoUpdate, setAutoUpdate] = useState(() => loadAutoUpdate());
   const [roundUp, setRoundUp] = useState(() => loadRoundUp());
   const [refreshing, setRefreshing] = useState(false);
 
@@ -60,33 +67,36 @@ export default function Pengaturan() {
   const refreshGoldPrice = useCallback(async (silent = false) => {
     setRefreshing(true);
     try {
-      const g = await fetchGoldPrice();
-      if (g.isDefault) {
-        toast.error("Gagal memuat harga online", { description: "Isi manual bila perlu." });
+      const g = await fetchMetalPrices();
+      // Pengguna bisa saja mengisi harga sendiri selagi harga online dimuat.
+      if (silent && !bolehPerbaruiOtomatis()) return;
+      if (!g) {
+        if (!silent) toast.error("Gagal memuat harga online", { description: "Isi manual bila perlu." });
       } else {
-        setGoldPrice(g.price);
-        setGoldInput(formatMetalPrice(g.price));
+        setGoldPrice(g.gold);
+        setGoldInput(formatMetalPrice(g.gold));
         setGoldError(null);
-        persistPrices(g.price, silverPrice, "online");
+        setSilverPrice(g.silver);
+        setSilverInput(formatMetalPrice(g.silver));
+        setSilverError(null);
+        persistPrices(g.gold, g.silver, "online");
         if (!silent) {
-          toast.success("Harga emas diperbarui", {
-            description: `Rp ${formatMetalPrice(g.price)} / gram`,
+          toast.success("Harga emas dan perak diperbarui", {
+            description: `Emas Rp ${formatMetalPrice(g.gold)} / gram`,
           });
         }
       }
-    } catch {
-      toast.error("Gagal memuat harga emas");
     } finally {
       setRefreshing(false);
     }
-  }, [silverPrice, persistPrices]);
+  }, [persistPrices]);
 
-  // Auto-fetch once on mount (silent: no repeated toast).
+  // Perbarui harga saat dibuka, kecuali pengguna memakai harga sendiri.
   const autoFetchedRef = useRef(false);
   useEffect(() => {
     if (autoFetchedRef.current) return;
     autoFetchedRef.current = true;
-    refreshGoldPrice(true);
+    if (bolehPerbaruiOtomatis()) refreshGoldPrice(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -165,7 +175,12 @@ export default function Pengaturan() {
             <ToggleGroup
               type="single"
               value={nisabType}
-              onValueChange={(v) => v && setNisabType(v as NisabType)}
+              onValueChange={(v) => {
+                if (!v) return;
+                setNisabType(v as NisabType);
+                saveNisabType(v as NisabType);
+              }}
+              aria-label="Standar nisab"
               className="flex w-full gap-1 rounded-xl bg-muted p-1"
             >
               <ToggleGroupItem
@@ -181,6 +196,10 @@ export default function Pengaturan() {
                 Perak (595g)
               </ToggleGroupItem>
             </ToggleGroup>
+            <p className="mt-2 text-xs text-muted-foreground">
+              Dipakai di Zakat Maal. Aturan Kementerian Agama memakai emas 85 gram. Sebagian ulama memakai perak,
+              yang batasnya jauh lebih rendah.
+            </p>
           </div>
 
           {/* Harga Logam */}
@@ -188,13 +207,17 @@ export default function Pengaturan() {
             <div className="mb-4 flex items-center justify-between">
               <Label className="text-sm font-semibold text-card-foreground">
                 Harga Logam per Gram
+                <span className="mt-0.5 block text-xs font-normal text-muted-foreground">
+                  {teksSumberHarga(priceMeta)}
+                  {priceMeta.source === "manual" && ". Tekan tombol di kanan untuk kembali ke harga dunia."}
+                </span>
               </Label>
               <Button
                 variant="outline"
                 size="icon"
                 onClick={() => refreshGoldPrice()}
                 disabled={refreshing}
-                aria-label="Perbarui harga emas"
+                aria-label="Perbarui harga emas dan perak"
                 className="h-8 w-8 rounded-full border-primary/10 bg-primary/10 text-primary hover:bg-primary/15 hover:text-primary"
               >
                 <RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />
@@ -215,7 +238,7 @@ export default function Pengaturan() {
                     aria-invalid={goldError ? true : undefined}
                     aria-describedby={goldError ? "gold-price-error" : undefined}
                     className="h-12 border-border bg-muted pl-12 pr-4 text-base font-medium text-card-foreground placeholder:text-muted-foreground transition-shadow focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/25"
-                    placeholder="2.000.000"
+                    placeholder="2.140.000"
                   />
                   <Label
                     htmlFor="gold-price"
@@ -244,7 +267,7 @@ export default function Pengaturan() {
                     aria-invalid={silverError ? true : undefined}
                     aria-describedby={silverError ? "silver-price-error" : undefined}
                     className="h-12 border-border bg-muted pl-12 pr-4 text-base font-medium text-card-foreground placeholder:text-muted-foreground transition-shadow focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/25"
-                    placeholder="28.000"
+                    placeholder="24.800"
                   />
                   <Label
                     htmlFor="silver-price"
@@ -262,6 +285,30 @@ export default function Pengaturan() {
             </div>
           </div>
 
+          {/* Harga otomatis */}
+          <div className="border-t border-border p-5 sm:p-6">
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <Label htmlFor="auto-switch" className="text-sm font-semibold text-card-foreground">
+                  Perbarui Harga Otomatis
+                </Label>
+                <p className="mt-0.5 text-xs text-muted-foreground">
+                  Ambil harga emas dan perak dunia saat aplikasi dibuka. Harga yang kamu isi sendiri tidak akan
+                  ditimpa.
+                </p>
+              </div>
+              <Switch
+                id="auto-switch"
+                checked={autoUpdate}
+                onCheckedChange={(v) => {
+                  setAutoUpdate(v);
+                  saveAutoUpdate(v);
+                  if (v && bolehPerbaruiOtomatis()) refreshGoldPrice(true);
+                }}
+              />
+            </div>
+          </div>
+
           {/* Pembulatan Zakat */}
           <div className="border-t border-border p-5 sm:p-6">
             <div className="flex items-center justify-between gap-4">
@@ -270,7 +317,7 @@ export default function Pengaturan() {
                   Pembulatan Zakat
                 </Label>
                 <p className="mt-0.5 text-xs text-muted-foreground">
-                  Bulatkan zakat ke Rp 1.000 terdekat
+                  Bulatkan zakat ke atas, ke kelipatan Rp 1.000
                 </p>
               </div>
               <Switch

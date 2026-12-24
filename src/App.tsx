@@ -28,8 +28,6 @@ const App = () => (
               {ALL_PAGES.filter((p) => p.tab !== "maal").map((p) => (
                 <Route key={p.slug} path={`/${p.slug}`} element={<Index />} />
               ))}
-              {/* Zakat penghasilan dilebur ke zakat maal */}
-              <Route path="/zakat-penghasilan" element={<Navigate to="/" replace />} />
               <Route path="/zakat-maal" element={<Navigate to="/" replace />} />
               <Route path="/panduan-zakat" element={<PanduanZakat />} />
               <Route path="/zakat-emas" element={<ZakatEmas />} />

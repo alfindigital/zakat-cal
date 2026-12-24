@@ -22,7 +22,8 @@ import {
   AlertDialogAction,
   AlertDialogCancel,
 } from "@/components/ui/alert-dialog";
-import { Trash2, Briefcase, Wallet, Wheat, Store, Sprout, Beef, Gem, Mountain, Moon, Download, Upload, FileDown, Eye, ChevronRight, Search, X, CheckSquare } from "lucide-react";
+import { Trash2, Briefcase, Banknote,
+  Wallet, Wheat, Store, Sprout, Beef, Gem, Mountain, Moon, Download, Upload, FileDown, Eye, ChevronRight, Search, X, CheckSquare } from "lucide-react";
 import {
   type ZakatHistory,
   type ZakatType,
@@ -52,7 +53,7 @@ interface Props {
 }
 
 const TYPE_ICON: Record<string, typeof Briefcase> = {
-  Penghasilan: Wallet,
+  Penghasilan: Banknote,
   Maal: Wallet,
   Fitrah: Wheat,
   Perniagaan: Store,
@@ -192,6 +193,7 @@ function HistoryItem({
 
 const ZAKAT_TYPES: ZakatType[] = [
   "Maal",
+  "Penghasilan",
   "Fitrah",
   "Perniagaan",
   "Pertanian",
@@ -233,7 +235,6 @@ export default function ZakatRiwayat({ history, onChanged }: Props) {
     if (!isRiwayatPage) return history;
     const q = query.trim().toLowerCase();
     return history.filter((h) => {
-      // Compare on display labels so legacy "Penghasilan" entries match "Maal".
       if (typeFilter !== "all" && labelForZakatType(h.type) !== labelForZakatType(typeFilter))
         return false;
       const hDate = historyItemDate(h);
@@ -382,7 +383,7 @@ export default function ZakatRiwayat({ history, onChanged }: Props) {
   };
 
   const handleExportPdf = (item: ZakatHistory) => {
-    generateZakatPdf(labelForZakatType(item.type), item.detail ?? [], item.amount, true).catch(() =>
+    generateZakatPdf(labelForZakatType(item.type), item.detail ?? [], item.amount, item.amount > 0).catch(() =>
       toast.error("Gagal membuat PDF"),
     );
   };

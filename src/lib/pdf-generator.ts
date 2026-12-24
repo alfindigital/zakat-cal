@@ -18,7 +18,7 @@ const MUTED = { r: 100, g: 116, b: 120 } as const;
 const BORDER = { r: 210, g: 218, b: 214 } as const;
 const SURFACE = { r: 240, g: 247, b: 243 } as const;
 
-export async function generateZakatPdf(type: string, rows: PdfRow[], rawAmount: number, isWajib: boolean) {
+export async function generateZakatPdf(type: string, rows: PdfRow[], rawAmount: number, isWajib: boolean, amountText?: string) {
   const zakatAmount = roundZakat(rawAmount);
   const { default: jsPDF } = await import("jspdf");
   const doc = new jsPDF();
@@ -89,14 +89,16 @@ export async function generateZakatPdf(type: string, rows: PdfRow[], rawAmount: 
   doc.text("Zakat yang Harus Dibayar", 25, y + 4);
   doc.setTextColor(BRAND.r, BRAND.g, BRAND.b);
   doc.setFontSize(14);
-  doc.text(formatRupiah(zakatAmount), pageWidth - 25, y + 4, { align: "right" });
+  doc.text(amountText ?? formatRupiah(zakatAmount), pageWidth - 25, y + 4, { align: "right" });
 
   // Footer
   doc.setFontSize(8);
   doc.setTextColor(MUTED.r, MUTED.g, MUTED.b);
   doc.setFont("helvetica", "normal");
   doc.text(
-    `Tunaikan via Telegram: t.me/${WA_NUMBER}  •  Perhitungan bersifat estimasi.`,
+    WA_NUMBER
+      ? `Tunaikan via Telegram: t.me/${WA_NUMBER}  •  Perhitungan bersifat estimasi.`
+      : "Perhitungan bersifat estimasi, bukan fatwa. Salurkan lewat amil resmi.",
     pageWidth / 2,
     280,
     { align: "center" },

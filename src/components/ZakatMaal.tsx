@@ -51,7 +51,7 @@ export default function ZakatMaal({ goldPrice, silverPrice, nisabType, isActive,
   const detailRows = result
     ? [
         { label: "Total Harta", value: formatRupiah(result.totalHarta) },
-        { label: "Hutang", value: formatRupiah(result.totalHarta - result.hartaBersih) },
+        { label: "Hutang", value: formatRupiah(hutangNum) },
         { label: "Harta Bersih", value: formatRupiah(result.hartaBersih) },
         { label: "Nisab (" + result.nisabLabel + ")", value: formatRupiah(result.nisab) },
       ]
@@ -88,7 +88,7 @@ export default function ZakatMaal({ goldPrice, silverPrice, nisabType, isActive,
         { label: "Investasi / Saham / Kripto", value: formatRupiah(investasiNum) },
         { label: "Properti Investasi", value: formatRupiah(propertiNum) },
         { label: "Total Harta", value: formatRupiah(result.totalHarta) },
-        { label: "Hutang", value: formatRupiah(result.totalHarta - result.hartaBersih) },
+        { label: "Hutang", value: formatRupiah(hutangNum) },
         { label: "Harta Bersih", value: formatRupiah(result.hartaBersih) },
         { label: "Nisab (" + result.nisabLabel + ")", value: formatRupiah(result.nisab) },
       ],

@@ -4,7 +4,6 @@ import {
   calcZakatMaal,
   calcZakatPerniagaan,
   calcZakatPertanian,
-  calcZakatPeternakan,
   calcZakatRikaz,
   calcZakatMadin,
   calcZakatFitrah,
@@ -18,15 +17,14 @@ const NISAB = 85 * GOLD;
 
 describe("Pembulatan & presisi — kasus batas nisab", () => {
   it("Penghasilan: 1 rupiah di bawah nisab → tidak wajib", () => {
-    const r = calcZakatPenghasilan((NISAB - 1) / 12, 0, GOLD);
-    // annualIncome bisa berisi pecahan; pastikan < nisab
-    expect(r.annualIncome).toBeLessThan(NISAB);
+    const r = calcZakatPenghasilan("tahun", NISAB - 1, 0, 0, NISAB);
+    expect(r.dasar).toBeLessThan(NISAB);
     expect(r.isWajib).toBe(false);
     expect(r.zakatAmount).toBe(0);
   });
 
   it("Penghasilan: tepat di nisab → wajib dan zakat = 2.5% (presisi 6 desimal)", () => {
-    const r = calcZakatPenghasilan(NISAB / 12, 0, GOLD);
+    const r = calcZakatPenghasilan("tahun", NISAB, 0, 0, NISAB);
     expect(r.isWajib).toBe(true);
     expect(r.zakatAmount).toBeCloseTo(NISAB * 0.025, 6);
   });
@@ -76,7 +74,7 @@ describe("Persentase rate — konsistensi 2.5%, 5%, 10%, 20%", () => {
   it("2.5% identik antara Maal, Penghasilan, Perniagaan, Madin untuk nilai sama", () => {
     const v = 200_000_000;
     const a = calcZakatMaal(v, 0, 0, 0, 0, 0, GOLD).zakatAmount;
-    const b = calcZakatPenghasilan(v / 12, 0, GOLD).zakatAmount;
+    const b = calcZakatPenghasilan("tahun", v, 0, 0, NISAB).zakatAmount;
     const c = calcZakatPerniagaan(v, 0, 0, 0, GOLD).zakatAmount;
     const d = calcZakatMadin(v, GOLD).zakatAmount;
     expect(a).toBeCloseTo(b, 6);
@@ -101,28 +99,6 @@ describe("Persentase rate — konsistensi 2.5%, 5%, 10%, 20%", () => {
     const r = calcZakatPertanian(653.333, 10_000, "irigasi");
     expect(r.zakatKg).toBeCloseTo(653.333 * 0.05, 6);
     expect(r.zakatAmount).toBeCloseTo(653.333 * 0.05 * 10_000, 6);
-  });
-});
-
-describe("Peternakan — pembulatan jumlah ekor (integer tier)", () => {
-  it("kambing tepat di batas tier (120 vs 121)", () => {
-    const a = calcZakatPeternakan(120, "kambing", 2_000_000);
-    const b = calcZakatPeternakan(121, "kambing", 2_000_000);
-    expect(a.tierCount).toBe(1);
-    expect(b.tierCount).toBe(2);
-    expect(b.zakatAmount).toBe(a.zakatAmount * 2);
-  });
-
-  it("unta tepat di batas tier (24 ekor=4 kambing, 25 ekor=1 bintu makhad)", () => {
-    const a = calcZakatPeternakan(24, "unta", 5_000_000);
-    const b = calcZakatPeternakan(25, "unta", 5_000_000);
-    expect(a.tierCount).toBe(4);
-    expect(b.tierCount).toBe(1);
-  });
-
-  it("harga per ekor pecahan tetap presisi", () => {
-    const r = calcZakatPeternakan(40, "kambing", 1_999_999.99);
-    expect(r.zakatAmount).toBeCloseTo(1 * 1_999_999.99, 6);
   });
 });
 

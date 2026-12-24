@@ -11,9 +11,12 @@ import { track } from "@/lib/analytics";
 import { formatNumberInput, parseFormattedNumber, formattedChange } from "@/lib/format";
 import { ResultCard, MobilePdfFab } from "./MobileCalcChrome";
 import { toast } from "sonner";
+import PakaiAcuan from "@/components/PakaiAcuan";
+import { formatDateID } from "@/lib/haul";
 import { focusFirstInvalid } from "@/lib/focus-invalid";
 import { FieldError, ValidationSummary } from "@/components/ValidationHints";
 import { getIdulFitriInfo } from "@/lib/ramadhan";
+import { ACUAN, catatanAcuan } from "@/lib/acuan";
 import { loadMazhab, MAZHAB_NOTES } from "@/lib/mazhab";
 import { CalendarClock } from "lucide-react";
 
@@ -94,11 +97,12 @@ export default function ZakatFitrah({ isActive, onCalculated, prefill }: Props) 
           <div className="min-w-0 flex-1">
             <p className="text-sm font-semibold text-foreground">
               {idulFitri!.daysLeft === 0
-                ? "Hari ini 1 Syawal — segera tunaikan sebelum shalat Ied"
-                : `Idul Fitri ${idulFitri!.hijriYear} H — H-${idulFitri!.daysLeft} hari lagi`}
+                ? `Perkiraan Idul Fitri ${idulFitri!.hijriYear} H hari ini. Tunaikan sebelum shalat Id`
+                : `Idul Fitri ${idulFitri!.hijriYear} H sekitar ${idulFitri!.daysLeft} hari lagi`}
             </p>
             <p className="text-[11px] text-muted-foreground">
-              Zakat fitrah wajib ditunaikan sebelum shalat Idul Fitri.
+              Perkiraan {formatDateID(idulFitri!.target)}. Tanggal resmi menunggu sidang isbat. Zakat fitrah
+              ditunaikan sebelum shalat Idul Fitri.
             </p>
           </div>
         </div>
@@ -151,7 +155,7 @@ export default function ZakatFitrah({ isActive, onCalculated, prefill }: Props) 
               <SelectContent>
                 {RICE_OPTIONS.map((r, i) => (
                   <SelectItem key={i} value={String(i)}>
-                    {r.label} — {formatRupiah(r.pricePerKg)}/kg
+                    {r.label}, sekitar {formatRupiah(r.pricePerKg)}/kg
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -165,12 +169,19 @@ export default function ZakatFitrah({ isActive, onCalculated, prefill }: Props) 
               type="text"
               inputMode="decimal"
               pattern="[0-9]*"
-              placeholder="contoh 45.000"
+              placeholder="contoh 50.000"
               value={perJiwaUang}
               onChange={(e) => formattedChange(e, setPerJiwaUang, formatNumberInput)}
               aria-invalid={attempted && fields[1].invalid}
               aria-describedby={attempted && fields[1].invalid ? "fitrah-uang-error" : undefined}
               className="h-11 sm:h-10 text-base"
+            />
+            <PakaiAcuan
+              nilai={ACUAN.fitrahPerJiwa}
+              satuan="per jiwa"
+              aktif={perJiwaUangNum === ACUAN.fitrahPerJiwa}
+              onPakai={() => setPerJiwaUang(formatNumberInput(String(ACUAN.fitrahPerJiwa)))}
+              catatan={catatanAcuan()}
             />
             {attempted && <FieldError id="fitrah-uang" message={fields[1].invalid ? fields[1].message : undefined} />}
           </div>
@@ -179,7 +190,7 @@ export default function ZakatFitrah({ isActive, onCalculated, prefill }: Props) 
 
       {mode === "beras" && (
         <div className="space-y-2">
-          <Label htmlFor="fitrah-custom" className="text-sm">Harga Beras Kustom /kg (Rp) — opsional</Label>
+          <Label htmlFor="fitrah-custom" className="text-sm">Harga beras yang kamu makan, per kg (opsional)</Label>
           <Input
             id="fitrah-custom"
             type="text"

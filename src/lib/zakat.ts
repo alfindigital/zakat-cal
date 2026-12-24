@@ -1,6 +1,8 @@
-// Default prices per gram in IDR (fallback, approx. mid-2026 levels — user editable)
-export const DEFAULT_GOLD_PRICE = 2_000_000;
-export const DEFAULT_SILVER_PRICE = 28_000;
+// Harga cadangan per gram (Rp) bila harga online gagal dan pengguna belum mengisi.
+// Dari harga emas dan perak dunia serta kurs pada tanggal di bawah.
+export const DEFAULT_GOLD_PRICE = 2_140_000;
+export const DEFAULT_SILVER_PRICE = 24_800;
+export const DEFAULT_PRICE_DATE = "24 Desember 2026";
 const NISAB_GOLD_GRAMS = 85;
 const NISAB_SILVER_GRAMS = 595;
 const ZAKAT_RATE = 0.025;
@@ -32,10 +34,9 @@ export function uid(): string {
 
 export type PriceSource = "manual" | "online" | "default";
 
-export interface GoldPrice {
-  price: number;
-  date: string;
-  isDefault: boolean;
+export interface MetalPrices {
+  gold: number;
+  silver: number;
 }
 
 export interface StoredPrices {
@@ -57,7 +58,7 @@ export function loadStoredPrices(): StoredPrices {
   const fallback: StoredPrices = {
     gold: DEFAULT_GOLD_PRICE,
     silver: DEFAULT_SILVER_PRICE,
-    date: todayId(),
+    date: DEFAULT_PRICE_DATE,
     source: "default",
   };
   if (typeof localStorage === "undefined") return fallback;
@@ -68,7 +69,7 @@ export function loadStoredPrices(): StoredPrices {
     return {
       gold: typeof p.gold === "number" && p.gold > 0 ? p.gold : DEFAULT_GOLD_PRICE,
       silver: typeof p.silver === "number" && p.silver > 0 ? p.silver : DEFAULT_SILVER_PRICE,
-      date: p.date || todayId(),
+      date: p.date || DEFAULT_PRICE_DATE,
       source: p.source || "manual",
     };
   } catch {
@@ -95,33 +96,66 @@ export function hasStoredPrices(): boolean {
   }
 }
 
-// Best-effort online refresh of the gold price. Used only when the user
-// explicitly asks (button / pull-to-refresh) — manual values are never
-// silently overwritten on load.
-export async function fetchGoldPrice(): Promise<GoldPrice> {
-  // Combine XAU spot (USD/troy oz) with a live USD→IDR rate, then convert to
-  // per-gram. Both endpoints are free, CORS-open, and require no API key.
+const GRAM_PER_TROY_OUNCE = 31.1034768;
+const FETCH_TIMEOUT_MS = 8_000;
+
+async function ambilJson(url: string): Promise<Record<string, unknown> | null> {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), FETCH_TIMEOUT_MS);
   try {
-    const [xauRes, fxRes] = await Promise.all([
-      fetch("https://api.gold-api.com/price/XAU", { headers: { Accept: "application/json" } }),
-      fetch("https://api.exchangerate-api.com/v4/latest/USD", { headers: { Accept: "application/json" } }),
-    ]);
-    if (xauRes.ok && fxRes.ok) {
-      const xau = await xauRes.json();
-      const fx = await fxRes.json();
-      const usdPerOz = Number(xau?.price);
-      const idrPerUsd = Number(fx?.rates?.IDR);
-      if (usdPerOz > 0 && idrPerUsd > 0) {
-        const perGram = (usdPerOz * idrPerUsd) / 31.1035;
-        return { price: perGram, date: todayId(), isDefault: false };
-      }
-    }
+    const res = await fetch(url, { headers: { Accept: "application/json" }, signal: ctl.signal });
+    return res.ok ? await res.json() : null;
   } catch {
-    /* fall through to fallback */
+    return null;
+  } finally {
+    clearTimeout(timer);
   }
-  return { price: loadStoredPrices().gold, date: todayId(), isDefault: true };
 }
 
+// Angka di luar rentang ini hampir pasti salah satuan, jadi dianggap gagal.
+const wajar = (n: number, min: number, max: number) => Number.isFinite(n) && n >= min && n <= max;
+
+/**
+ * Harga emas dan perak dunia per gram dalam rupiah, atau null bila gagal.
+ * Yang dikirim ke kedua layanan hanya permintaan harga, tanpa angka pengguna.
+ */
+export async function fetchMetalPrices(): Promise<MetalPrices | null> {
+  const [emas, perak, kurs] = await Promise.all([
+    ambilJson("https://api.gold-api.com/price/XAU"),
+    ambilJson("https://api.gold-api.com/price/XAG"),
+    ambilJson("https://api.exchangerate-api.com/v4/latest/USD"),
+  ]);
+  const idr = Number((kurs?.rates as Record<string, unknown> | undefined)?.IDR);
+  const gold = Math.round((Number(emas?.price) * idr) / GRAM_PER_TROY_OUNCE);
+  const silver = Math.round((Number(perak?.price) * idr) / GRAM_PER_TROY_OUNCE);
+  if (!wajar(gold, 200_000, 50_000_000) || !wajar(silver, 2_000, 2_000_000)) return null;
+  return { gold, silver };
+}
+
+/**
+ * Harga boleh diperbarui diam-diam saat aplikasi dibuka hanya bila pengguna
+ * tidak mematikannya dan tidak sedang memakai harga isian sendiri.
+ */
+export function bolehPerbaruiOtomatis(): boolean {
+  return loadAutoUpdate() && loadStoredPrices().source !== "manual";
+}
+
+// ===== Standar nisab untuk Zakat Maal =====
+const NISAB_TYPE_KEY = "zakat-nisab-type";
+export function loadNisabType(): NisabType {
+  try {
+    return localStorage.getItem(NISAB_TYPE_KEY) === "silver" ? "silver" : "gold";
+  } catch {
+    return "gold";
+  }
+}
+export function saveNisabType(t: NisabType) {
+  try {
+    localStorage.setItem(NISAB_TYPE_KEY, t);
+  } catch {
+    /* penyimpanan diblokir: pilihan hanya berlaku sampai halaman ditutup */
+  }
+}
 
 // ===== Auto-update preference =====
 const AUTO_UPDATE_KEY = "zakat-auto-update-gold";
@@ -148,23 +182,24 @@ export function getNisab(metalPrice: number, type: NisabType = "gold") {
   return grams * metalPrice;
 }
 
+export type PeriodePenghasilan = "bulan" | "tahun";
+
+/**
+ * Zakat penghasilan. Semua angka untuk satu periode yang sama (sebulan atau
+ * setahun). `nisabTahunan` dibagi 12 untuk perhitungan bulanan.
+ */
 export function calcZakatPenghasilan(
-  monthlyIncome: number,
-  annualBonus: number,
-  metalPrice: number,
-  nisabType: NisabType = "gold",
-  monthlyDeduction = 0,
+  periode: PeriodePenghasilan,
+  pokok: number,
+  lain: number,
+  potongan: number,
+  nisabTahunan: number,
 ) {
-  const grossAnnual = monthlyIncome * 12 + annualBonus;
-  // Optional "netto" method: subtract basic-needs deduction before zakat.
-  const deductionAnnual = Math.max(0, monthlyDeduction) * 12;
-  const annualIncome = Math.max(0, grossAnnual - deductionAnnual);
-  const nisab = getNisab(metalPrice, nisabType);
-  const nisabLabel = nisabType === "gold" ? "85g emas" : "595g perak";
-  const isWajib = annualIncome >= nisab;
-  const zakatAmount = isWajib ? annualIncome * ZAKAT_RATE : 0;
-  const zakatMonthly = zakatAmount / 12;
-  return { annualIncome, grossAnnual, nisab, nisabLabel, isWajib, zakatAmount, zakatMonthly };
+  const bruto = Math.max(0, pokok) + Math.max(0, lain);
+  const dasar = Math.max(0, bruto - Math.max(0, potongan));
+  const nisab = periode === "bulan" ? nisabTahunan / 12 : nisabTahunan;
+  const isWajib = dasar > 0 && dasar >= nisab;
+  return { bruto, dasar, nisab, isWajib, zakatAmount: isWajib ? dasar * ZAKAT_RATE : 0 };
 }
 
 export function calcZakatMaal(
@@ -237,69 +272,25 @@ export function calcZakatPerniagaan(
 }
 
 // ===== Zakat Pertanian =====
-// Nisab: 653 kg hasil panen (5 wasaq). Kadar: 5% (irigasi/biaya), 10% (tadah hujan).
-// Tidak ada haul — dibayar saat panen.
-const NISAB_PERTANIAN_KG = 653;
+// Nisab 653 kg gabah (PMA 52/2014 pasal 14). Peraturan yang sama menyamakan
+// 653 kg gabah dengan 524 kg beras. Kadar 10% tadah hujan, 5% irigasi.
+// Tidak ada haul: dibayar saat panen.
+export type BentukPanen = "gabah" | "beras";
+export const NISAB_PANEN_KG: Record<BentukPanen, number> = { gabah: 653, beras: 524 };
 export type IrrigationType = "tadah_hujan" | "irigasi";
 export function calcZakatPertanian(
   hasilPanenKg: number,
   hargaPerKg: number,
   irrigation: IrrigationType,
+  bentuk: BentukPanen = "gabah",
 ) {
   const rate = irrigation === "tadah_hujan" ? 0.1 : 0.05;
-  const nisabKg = NISAB_PERTANIAN_KG;
+  const nisabKg = NISAB_PANEN_KG[bentuk];
   const isWajib = hasilPanenKg >= nisabKg;
   const zakatKg = isWajib ? hasilPanenKg * rate : 0;
   const totalValue = hasilPanenKg * hargaPerKg;
   const zakatAmount = zakatKg * hargaPerKg;
   return { nisabKg, rate, isWajib, zakatKg, zakatAmount, totalValue };
-}
-
-// ===== Zakat Peternakan =====
-export type LivestockType = "kambing" | "sapi" | "unta";
-
-interface LivestockTier {
-  min: number;
-  max: number;
-  zakat: string;
-  count: number;
-}
-
-const LIVESTOCK_TABLES: Record<LivestockType, LivestockTier[]> = {
-  kambing: [
-    { min: 40, max: 120, zakat: "1 ekor kambing (umur ≥1 th)", count: 1 },
-    { min: 121, max: 200, zakat: "2 ekor kambing", count: 2 },
-    { min: 201, max: 399, zakat: "3 ekor kambing", count: 3 },
-    { min: 400, max: Infinity, zakat: "1 ekor kambing tiap kelipatan 100", count: 4 },
-  ],
-  sapi: [
-    { min: 30, max: 39, zakat: "1 ekor tabi' (umur 1 th)", count: 1 },
-    { min: 40, max: 59, zakat: "1 ekor musinnah (umur 2 th)", count: 1 },
-    { min: 60, max: 69, zakat: "2 ekor tabi'", count: 2 },
-    { min: 70, max: Infinity, zakat: "1 tabi' + 1 musinnah tiap 30/40 ekor", count: 2 },
-  ],
-  unta: [
-    { min: 5, max: 9, zakat: "1 ekor kambing", count: 1 },
-    { min: 10, max: 14, zakat: "2 ekor kambing", count: 2 },
-    { min: 15, max: 19, zakat: "3 ekor kambing", count: 3 },
-    { min: 20, max: 24, zakat: "4 ekor kambing", count: 4 },
-    { min: 25, max: 35, zakat: "1 ekor bintu makhad (umur 1 th)", count: 1 },
-    { min: 36, max: 45, zakat: "1 ekor bintu labun (umur 2 th)", count: 1 },
-    { min: 46, max: 60, zakat: "1 ekor hiqqah (umur 3 th)", count: 1 },
-    { min: 61, max: 75, zakat: "1 ekor jaza'ah (umur 4 th)", count: 1 },
-    { min: 76, max: 90, zakat: "2 ekor bintu labun", count: 2 },
-    { min: 91, max: Infinity, zakat: "2 ekor hiqqah, lalu naik bertahap", count: 2 },
-  ],
-};
-
-export function calcZakatPeternakan(jumlahHewan: number, type: LivestockType, hargaPerEkor: number) {
-  const table = LIVESTOCK_TABLES[type];
-  const tier = table.find((t) => jumlahHewan >= t.min && jumlahHewan <= t.max);
-  const minNisab = table[0].min;
-  const isWajib = jumlahHewan >= minNisab;
-  const zakatDescription = isWajib && tier ? tier.zakat : `Belum mencapai nisab (min ${minNisab} ekor)`;
-  const zakatAmount = isWajib && tier ? tier.count * hargaPerEkor : 0;
-  return { isWajib, minNisab, zakatDescription, zakatAmount, tierCount: tier?.count ?? 0 };
 }
 
 // ===== Zakat Rikaz (Harta Temuan / Karun) =====
@@ -593,8 +584,8 @@ export function migrateStorage(): number {
 }
 
 // ===== Shareable result deep-links =====
-// Encoded into a single `?share=` query param so a user can send a link that,
-// when opened, greets the recipient with the exact zakat total and type.
+// Disimpan di belakang tanda # supaya nominalnya tidak ikut terkirim ke server
+// saat tautan dibuka. Tautan lama yang memakai `?share=` tetap terbaca.
 export interface SharedResult {
   type: ZakatType;
   amount: number;
@@ -624,15 +615,14 @@ export function decodeSharedResult(token: string): SharedResult | null {
 }
 
 export function buildShareUrl(base: string, r: SharedResult): string {
+  const polos = base.split(/[?#]/)[0];
   const token = encodeSharedResult(r);
-  if (!token) return base;
-  try {
-    const url = new URL(base, typeof location !== "undefined" ? location.href : "https://example.com");
-    url.searchParams.set("share", token);
-    return url.toString();
-  } catch {
-    const sep = base.includes("?") ? "&" : "?";
-    return `${base}${sep}share=${encodeURIComponent(token)}`;
-  }
+  return token ? `${polos}#share=${encodeURIComponent(token)}` : polos;
 }
 
+/** Ambil token dari alamat, baik bentuk baru (#share=) maupun lama (?share=). */
+export function readShareToken(search: string, hash: string): string | null {
+  return (
+    new URLSearchParams(hash.replace(/^#/, "")).get("share") ?? new URLSearchParams(search).get("share")
+  );
+}

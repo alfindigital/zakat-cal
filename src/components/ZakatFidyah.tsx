@@ -9,6 +9,8 @@ import { track } from "@/lib/analytics";
 import { formatNumberInput, parseFormattedNumber, formattedChange } from "@/lib/format";
 import { ResultCard, MobilePdfFab } from "./MobileCalcChrome";
 import { toast } from "sonner";
+import { ACUAN, catatanAcuan } from "@/lib/acuan";
+import PakaiAcuan from "@/components/PakaiAcuan";
 import { focusFirstInvalid } from "@/lib/focus-invalid";
 import { FieldError, ValidationSummary } from "@/components/ValidationHints";
 
@@ -77,11 +79,18 @@ export default function ZakatFidyah({ isActive, onCalculated, prefill }: Props) 
         </div>
         <div className="space-y-2">
           <Label htmlFor="fidyah-harga" className="text-sm">Nilai per Hari (Rp)</Label>
-          <Input id="fidyah-harga" type="text" inputMode="decimal" pattern="[0-9]*" placeholder="contoh 25.000"
+          <Input id="fidyah-harga" type="text" inputMode="decimal" pattern="[0-9]*" placeholder="contoh 65.000"
             value={harga} onChange={(e) => formattedChange(e, setHarga, formatNumberInput)}
             aria-invalid={attempted && fields[1].invalid}
             aria-describedby={attempted && fields[1].invalid ? "fidyah-harga-error" : undefined}
             className="h-11 sm:h-10 text-base" />
+          <PakaiAcuan
+            nilai={ACUAN.fidyahPerHari}
+            satuan="per hari"
+            aktif={hargaN === ACUAN.fidyahPerHari}
+            onPakai={() => setHarga(formatNumberInput(String(ACUAN.fidyahPerHari)))}
+            catatan={catatanAcuan()}
+          />
           {attempted && <FieldError id="fidyah-harga" message={fields[1].invalid ? fields[1].message : undefined} />}
         </div>
       </div>

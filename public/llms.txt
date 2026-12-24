@@ -1,10 +1,12 @@
 # ZakatCal
 
-> Kalkulator zakat online gratis untuk menghitung zakat maal, fitrah, dan lainnya sesuai syariat Islam.
+> Kalkulator zakat online gratis untuk menghitung zakat maal, penghasilan, fitrah, dan lainnya sesuai syariat Islam.
 
 ZakatCal membantu umat Muslim menghitung kewajiban zakat dengan cepat dan akurat. Mendukung standar nisab emas (85g) dan perak (595g), perhitungan dapat diunduh sebagai PDF, dan menyimpan riwayat perhitungan secara lokal.
 
 ## Pages
 
 - [Beranda](/): Kalkulator zakat maal, fitrah, dan lainnya dengan toggle standar nisab emas/perak.
+- [Zakat Penghasilan](/zakat-penghasilan): Zakat gaji bulanan atau tahunan dengan nisab BAZNAS 2026 (Rp7.640.144 per bulan) atau 85 gram emas murni.
+- [Zakat Peternakan](/zakat-peternakan): Hewan yang wajib dikeluarkan untuk kambing, sapi, dan unta.
 - [Panduan Zakat](/panduan-zakat): Penjelasan lengkap tentang zakat, syarat wajib, jenis, nisab, dan 8 asnaf penerima zakat.

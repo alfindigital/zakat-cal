@@ -2,7 +2,7 @@
  * Cache-first for static assets, network-first for navigations with an
  * offline fallback to the cached app shell. Versioned cache so deploys
  * invalidate cleanly. */
-const CACHE = "zakatcal-v2";
+const CACHE = "zakatcal-v3";
 const SHELL = ["/", "/manifest.webmanifest", "/icon.svg", "/icon-192.png", "/icon-512.png", "/apple-touch-icon.png"];
 
 self.addEventListener("install", (event) => {

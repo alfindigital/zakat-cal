@@ -23,7 +23,7 @@ interface Props {
 
 // Map ZakatType (title-cased in history) → tab id used by SEO/router.
 const TYPE_TO_TAB: Record<string, string> = {
-  Penghasilan: "maal",
+  Penghasilan: "penghasilan",
   Maal: "maal",
   Fitrah: "fitrah",
   Perniagaan: "perniagaan",
@@ -68,7 +68,7 @@ export default function HistoryDetailDialog({ item, open, onOpenChange }: Props)
   };
 
   const handleExportPdf = () => {
-    generateZakatPdf(labelForZakatType(item.type), item.detail ?? [], item.amount, true).catch(() =>
+    generateZakatPdf(labelForZakatType(item.type), item.detail ?? [], item.amount, item.amount > 0).catch(() =>
       toast.error("Gagal membuat PDF"),
     );
   };

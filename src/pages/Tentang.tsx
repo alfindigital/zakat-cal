@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Send } from "lucide-react";
 import { TELEGRAM_BASE } from "@/lib/contact";
 import { useSeo, SITE_URL } from "@/lib/seo";
+import { ACUAN, RUJUKAN } from "@/lib/acuan";
 
 export default function Tentang() {
   useSeo({
@@ -36,7 +37,8 @@ export default function Tentang() {
         <CardContent className="space-y-3 text-sm text-muted-foreground leading-relaxed">
           <ul className="list-disc list-inside space-y-1.5">
             <li><span className="text-foreground font-medium">Nisab</span> — setara 85 gram emas atau 595 gram perak. Harga logam dapat Anda atur manual dan tersimpan di perangkat.</li>
-            <li><span className="text-foreground font-medium">Kadar</span> — 2,5% (maal, perniagaan, ma'din), 5%/10% (pertanian), 20% (rikaz), tabel khusus (peternakan), 2,5 kg/jiwa (fitrah).</li>
+            <li><span className="text-foreground font-medium">Nisab penghasilan</span>: angka BAZNAS {ACUAN.tahun} atau 85 gram emas murni, Anda yang memilih.</li>
+            <li><span className="text-foreground font-medium">Kadar</span> — 2,5% (maal, penghasilan, perniagaan, ma'din), 5%/10% (pertanian, nisab 653 kg gabah), 20% (rikaz), tabel khusus (peternakan), 2,5 kg/jiwa (fitrah).</li>
           </ul>
         </CardContent>
       </Card>
@@ -44,7 +46,21 @@ export default function Tentang() {
       <Card>
         <CardHeader className="pb-2"><h2 className="text-lg font-semibold leading-none tracking-tight">Sumber Rujukan</h2></CardHeader>
         <CardContent className="space-y-2 text-sm text-muted-foreground leading-relaxed">
-          <p>Acuan perhitungan merujuk pada ketentuan umum BAZNAS dan kitab-kitab fikih klasik tentang zakat. Untuk keputusan yang mengikat, konsultasikan dengan amil zakat atau ustadz tepercaya.</p>
+          <ul className="space-y-2">
+            {RUJUKAN.map((r) => (
+              <li key={r.url}>
+                <a href={r.url} target="_blank" rel="noopener noreferrer" className="font-medium text-primary underline underline-offset-4">
+                  {r.nama}
+                </a>
+                <span className="block">{r.isi}</span>
+              </li>
+            ))}
+          </ul>
+          <p>
+            Zakat fitrah dan fidyah memakai {ACUAN.skFitrah}. Zakat penghasilan memakai {ACUAN.skPenghasilan}. Terakhir
+            dicek {ACUAN.diperiksa}.
+          </p>
+          <p>Kami membaca peraturan di atas, tetapi aplikasi ini belum diperiksa oleh BAZNAS atau ulama. Untuk keputusan yang mengikat, konsultasikan dengan amil zakat atau ustadz tepercaya.</p>
         </CardContent>
       </Card>
 
@@ -52,6 +68,8 @@ export default function Tentang() {
         <CardHeader className="pb-2"><h2 className="text-lg font-semibold leading-none tracking-tight">Privasi</h2></CardHeader>
         <CardContent className="space-y-2 text-sm text-muted-foreground leading-relaxed">
           <p>Semua perhitungan dilakukan sepenuhnya di perangkat Anda (browser). Angka penghasilan dan harta yang Anda masukkan <span className="text-foreground font-medium">tidak pernah dikirim ke server mana pun</span>. Riwayat hanya disimpan di penyimpanan lokal perangkat dan bisa Anda ekspor/hapus kapan saja.</p>
+          <p>Saat dibuka, aplikasi meminta harga emas, perak, dan kurs ke gold-api.com dan exchangerate-api.com. Yang dikirim hanya permintaan harga. Ini bisa dimatikan di Pengaturan.</p>
+          <p>Tautan dari tombol Bagikan memuat nominal zakat Anda, jadi siapa pun yang menerima tautannya bisa membacanya.</p>
         </CardContent>
       </Card>
 
@@ -62,14 +80,16 @@ export default function Tentang() {
         </CardContent>
       </Card>
 
-      <div className="rounded-xl border bg-card p-5 text-center space-y-3">
-        <p className="text-sm text-muted-foreground">Ingin menunaikan atau bertanya tentang penyaluran zakat?</p>
-        <Button asChild className="h-11">
-          <a href={TELEGRAM_BASE} target="_blank" rel="noopener noreferrer">
-            <Send className="mr-2 h-4 w-4" /> Hubungi via Telegram
-          </a>
-        </Button>
-      </div>
+      {TELEGRAM_BASE && (
+        <div className="rounded-xl border bg-card p-5 text-center space-y-3">
+          <p className="text-sm text-muted-foreground">Ingin menunaikan atau bertanya tentang penyaluran zakat?</p>
+          <Button asChild className="h-11">
+            <a href={TELEGRAM_BASE} target="_blank" rel="noopener noreferrer">
+              <Send className="mr-2 h-4 w-4" /> Hubungi via Telegram
+            </a>
+          </Button>
+        </div>
+      )}
 
       <div className="flex justify-center pt-2 text-sm">
         <Link to="/" className="font-semibold text-primary hover:underline">← Kembali ke kalkulator</Link>
