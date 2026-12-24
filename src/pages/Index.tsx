@@ -186,6 +186,20 @@ const Index = () => {
     migrateStorage();
   }, []);
 
+  // Baca ulang harga tersimpan: halaman Pengaturan menyimpan isian yang belum
+  // selesai saat ditinggalkan, sesudah beranda digambar. Tab lain juga bisa.
+  useEffect(() => {
+    const baca = () => {
+      const h = loadStoredPrices();
+      setGoldPrice(h.gold);
+      setSilverPrice(h.silver);
+      setPriceMeta({ date: h.date, source: h.source });
+    };
+    baca();
+    window.addEventListener("storage", baca);
+    return () => window.removeEventListener("storage", baca);
+  }, []);
+
   // Perbarui harga saat dibuka, kecuali pengguna memakai harga sendiri.
   const autoFetchedRef = useRef(false);
   useEffect(() => {

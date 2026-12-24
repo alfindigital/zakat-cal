@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Calculator, History } from "lucide-react";
+import { Calculator, History, Upload } from "lucide-react";
 import { getHistory, subscribeHistory } from "@/lib/zakat";
 import ZakatRiwayat from "@/components/ZakatRiwayat";
+import ImporRiwayat from "@/components/ImporRiwayat";
 import { useSeo } from "@/lib/seo";
 
 export default function RiwayatPage() {
@@ -49,6 +50,12 @@ export default function RiwayatPage() {
               Mulai Hitung Zakat
             </Link>
           </Button>
+          <div>
+            <ImporRiwayat onChanged={refresh} variant="outline" className="h-10">
+              <Upload className="h-4 w-4 mr-2" />
+              Pulihkan dari cadangan
+            </ImporRiwayat>
+          </div>
         </div>
       ) : (
         <ZakatRiwayat history={history} onChanged={refresh} />

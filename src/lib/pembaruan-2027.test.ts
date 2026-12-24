@@ -189,10 +189,16 @@ describe("Riwayat penghasilan versi lama", () => {
 });
 
 describe("Harga setengah ketik", () => {
-  it("harga Rp2 per gram dari versi lama diabaikan dan boleh diperbarui", () => {
+  it("harga Rp2 per gram dari versi lama tidak pernah dipakai", () => {
     saveStoredPrices(2, 24_800, "manual");
-    expect(loadStoredPrices()).toMatchObject({ gold: DEFAULT_GOLD_PRICE, source: "default" });
+    expect(loadStoredPrices()).toMatchObject({ gold: DEFAULT_GOLD_PRICE, silver: 24_800 });
+    expect(bolehPerbaruiOtomatis()).toBe(false);
+    saveStoredPrices(2, 3, "manual");
     expect(bolehPerbaruiOtomatis()).toBe(true);
+  });
+  it("satu harga rusak tidak membuang harga lain yang diisi sendiri", () => {
+    saveStoredPrices(2_500_000, 2, "manual");
+    expect(loadStoredPrices()).toMatchObject({ gold: 2_500_000, silver: 24_800, source: "manual" });
   });
 });
 

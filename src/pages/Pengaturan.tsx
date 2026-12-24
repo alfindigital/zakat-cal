@@ -141,8 +141,7 @@ export default function Pengaturan() {
 
   const ketikHarga = (logam: NisabType, setInput: (v: string) => void) => ({
     onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
-      formattedChange(e, setInput, (v) => formatQuantityInput(v, 2));
-      draf.current = { logam, teks: e.target.value };
+      draf.current = { logam, teks: formattedChange(e, setInput, (v) => formatQuantityInput(v, 2)) };
     },
     onBlur: simpanDraf,
     onKeyDown: (e: React.KeyboardEvent) => {

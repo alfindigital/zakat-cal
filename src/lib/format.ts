@@ -41,27 +41,30 @@ export function formatMetalPrice(n: number | string | null | undefined): string 
 // grams (2,5 gr) or harvest weight (1.234,5 kg) need a fractional part, so we
 // keep a single decimal separator (Indonesian comma) plus thousand grouping.
 
-// Normalise a raw quantity string: keep digits and at most one decimal comma.
-// Optional maxDecimals caps the fractional part (e.g. 2 for metal prices).
+/**
+ * Titik pada teks utuh (tempelan, isi otomatis): pemisah ribuan atau desimal?
+ * "1.234" dan "1.234.567" ribuan, "12.5" dan "0.500" desimal.
+ */
+function titikDesimal(val: string): boolean {
+  const bagian = val.split(".");
+  return bagian.length === 2 && !(/^[1-9]\d{0,2}$/.test(bagian[0]) && bagian[1].length === 3);
+}
+
+/**
+ * Rapikan angka berdesimal: ribuan memakai titik, desimal satu koma.
+ * Untuk isian yang sedang diketik, `formattedChange` lebih dulu membuang titik
+ * ribuannya, karena "10.0000" (10.000 ditambah satu nol) tidak bisa ditebak
+ * dari teksnya saja. maxDecimals membatasi angka di belakang koma.
+ */
 export function formatQuantityInput(val: string, maxDecimals?: number): string {
-  // Accept both "." and "," as the user's decimal mark while typing.
-  const cleaned = val.replace(/[^\d.,]/g, "").replace(/\./g, ",");
-  const firstComma = cleaned.indexOf(",");
-  let intPart = firstComma === -1 ? cleaned : cleaned.slice(0, firstComma);
-  let decPart = firstComma === -1 ? "" : cleaned.slice(firstComma + 1).replace(/,/g, "");
-
-  intPart = intPart.replace(/\D/g, "");
-  decPart = decPart.replace(/\D/g, "");
-
-  if (maxDecimals !== undefined && decPart.length > maxDecimals) {
-    decPart = decPart.slice(0, maxDecimals);
-  }
-
-  const grouped = intPart ? new Intl.NumberFormat("id-ID").format(Number(intPart)) : "";
-
-  if (firstComma === -1) return grouped;
-  // Preserve a trailing comma so the user can keep typing the decimal part.
-  return `${grouped || "0"},${decPart}`;
+  const bersih = val.replace(/[^\d.,]/g, "");
+  const teks = !bersih.includes(",") && titikDesimal(bersih) ? bersih.replace(".", ",") : bersih.replace(/\./g, "");
+  const koma = teks.indexOf(",");
+  const bulat = koma === -1 ? teks : teks.slice(0, koma);
+  const desimal = koma === -1 ? "" : teks.slice(koma + 1).replace(/,/g, "").slice(0, maxDecimals);
+  const ribuan = bulat ? new Intl.NumberFormat("id-ID").format(Number(bulat)) : "";
+  // Koma di ujung dipertahankan supaya desimalnya bisa dilanjutkan.
+  return koma === -1 ? ribuan : `${ribuan || "0"},${desimal}`;
 }
 
 // Parse a formatted quantity string ("1.234,5") back to a number (1234.5).
@@ -76,16 +79,28 @@ export function parseQuantity(val: string): number {
 // in the middle of a grouped number ("10.0|00") doesn't jump the cursor to the
 // end. Caret is anchored to the count of significant chars (digits + comma)
 // before it, which survives the thousand-separator reshuffle.
+// Returns the formatted text.
 export function formattedChange(
-  e: { target: HTMLInputElement },
+  e: { target: HTMLInputElement; nativeEvent?: Event },
   set: (v: string) => void,
   format: (s: string) => string,
-) {
+): string {
   const el = e.target;
-  const oldVal = el.value;
-  const caret = el.selectionStart ?? oldVal.length;
-  const sigBefore = oldVal.slice(0, caret).replace(/[^\d,]/g, "").length;
-  const formatted = format(oldVal);
+  const caret = el.selectionStart ?? el.value.length;
+  let depan = el.value.slice(0, caret);
+  let belakang = el.value.slice(caret);
+
+  // Saat mengetik atau menghapus, semua titik adalah titik ribuan buatan kita,
+  // kecuali titik yang baru saja diketik: itu koma desimal.
+  const jenis = (e.nativeEvent as InputEvent | undefined)?.inputType ?? "";
+  if (/^(insertText|insertCompositionText|delete)/.test(jenis)) {
+    const titikBaru = jenis.startsWith("insert") && depan.endsWith(".") && !el.value.includes(",");
+    depan = depan.replace(/\./g, "") + (titikBaru ? "," : "");
+    belakang = belakang.replace(/\./g, "");
+  }
+
+  const sigBefore = depan.replace(/[^\d,]/g, "").length;
+  const formatted = format(depan + belakang);
   set(formatted);
 
   requestAnimationFrame(() => {
@@ -102,4 +117,5 @@ export function formattedChange(
       /* not all input types support selection */
     }
   });
+  return formatted;
 }

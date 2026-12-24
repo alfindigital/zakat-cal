@@ -66,11 +66,14 @@ export function loadStoredPrices(): StoredPrices {
     const raw = localStorage.getItem(PRICE_KEY);
     if (!raw) return fallback;
     const p = JSON.parse(raw) as Partial<StoredPrices>;
-    // Harga setengah ketik dari versi lama, misalnya Rp2 per gram.
-    if (!hargaWajar(p.gold, "gold") || !hargaWajar(p.silver, "silver")) return fallback;
+    // Harga setengah ketik dari versi lama, misalnya Rp2 per gram, diganti
+    // cadangan. Harga satunya yang masih sah tetap dipakai.
+    const emasSah = hargaWajar(p.gold, "gold");
+    const perakSah = hargaWajar(p.silver, "silver");
+    if (!emasSah && !perakSah) return fallback;
     return {
-      gold: p.gold,
-      silver: p.silver,
+      gold: emasSah ? p.gold! : DEFAULT_GOLD_PRICE,
+      silver: perakSah ? p.silver! : DEFAULT_SILVER_PRICE,
       date: p.date || DEFAULT_PRICE_DATE,
       source: p.source || "manual",
     };

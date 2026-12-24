@@ -238,4 +238,54 @@ test.describe("Hasil tinjauan", () => {
     await page.locator('header a[href="/"]').first().click();
     await expect(page.getByTestId("harga-acuan")).toContainText("2.440.000");
   });
+
+  test("mengetik per huruf: panen 10000 kg dihitung 10.000 kg", async ({ page }) => {
+    await page.goto("/zakat-pertanian");
+    await page.getByLabel("Hasil Panen (kg)").pressSequentially("10000");
+    await expect(page.getByLabel("Hasil Panen (kg)")).toHaveValue("10.000");
+    await page.getByLabel(/Harga/).pressSequentially("7000");
+    await expect(page.getByText("Wajib Zakat")).toBeVisible();
+  });
+
+  test("mengetik per huruf: gram emas dan harga emas", async ({ page }) => {
+    await hargaPalsu(page);
+    await page.goto("/pengaturan");
+    const emas = page.locator("#gold-price");
+    await expect(emas).toHaveValue("2.000.000,00");
+    await emas.press("ControlOrMeta+a");
+    await emas.pressSequentially("2600000");
+    await expect(emas).toHaveValue("2.600.000");
+    await emas.press("Enter");
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem("zakat-prices")!).gold)).toBe(2600000);
+    await page.goto("/");
+    await page.getByLabel("Emas (gram)").pressSequentially("1250.5");
+    await expect(page.getByLabel("Emas (gram)")).toHaveValue("1.250,5");
+    // 1.250,5 gram x Rp2.600.000 x 2,5% = Rp81.282.500, dibulatkan ke ribuan.
+    await expect(page.getByText(/^Rp\s81\.28[23]\.(500|000)$/).first()).toBeVisible();
+  });
+
+  test("tombol Kembali sesudah mengetik harga: beranda memakai harga baru", async ({ page }) => {
+    await hargaPalsu(page);
+    await page.addInitScript(() => {
+      if (!localStorage.getItem("zakat-prices"))
+        localStorage.setItem("zakat-prices", JSON.stringify({ gold: 2500000, silver: 25000, date: "1 Januari 2027", source: "manual" }));
+    });
+    await page.goto("/");
+    await page.getByRole("link", { name: "Pengaturan" }).click();
+    await page.locator("#gold-price").press("ControlOrMeta+a");
+    await page.locator("#gold-price").pressSequentially("1900000");
+    await page.goBack();
+    await expect(page.getByTestId("harga-acuan")).toContainText("1.900.000");
+    await page.getByLabel("Tabungan (Rp)").fill("180000000");
+    await expect(page.getByText("Wajib Zakat")).toBeVisible();
+  });
+
+  test("riwayat kosong bisa dipulihkan dari cadangan", async ({ page }) => {
+    await page.goto("/riwayat");
+    await page.locator('input[type="file"]').setInputFiles({
+      name: "riwayat.json", mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify([{ id: "a", date: "1 Desember 2026", type: "Peternakan", amount: 0, hewan: "1 ekor kambing" }])),
+    });
+    await expect(page.getByRole("button", { name: /Lihat detail riwayat Peternakan 1 ekor kambing/ }).first()).toBeVisible();
+  });
 });

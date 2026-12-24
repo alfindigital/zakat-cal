@@ -44,7 +44,7 @@ export default function ZakatChart({ history }: Props) {
 
   const total = useMemo(() => history.reduce((s, h) => s + h.amount, 0), [history]);
 
-  if (history.length === 0) return null;
+  if (total === 0) return null;
 
   const renderBar = () => (
     <div className="w-full h-[160px]">

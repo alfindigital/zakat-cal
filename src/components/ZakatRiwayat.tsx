@@ -35,7 +35,6 @@ import {
   restoreHistory,
   clearHistory,
   restoreAllHistory,
-  importHistory,
   historyItemDate,
 } from "@/lib/zakat";
 
@@ -43,6 +42,7 @@ import { generateRiwayatPdf } from "@/lib/pdf-generator";
 // Recharts is heavy — load the chart lazily so it stays out of the initial bundle.
 const ZakatChart = lazy(() => import("./ZakatChart"));
 import HistoryDetailDialog from "./HistoryDetailDialog";
+import ImporRiwayat from "./ImporRiwayat";
 import { labelForZakatType } from "@/lib/seo";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { toast } from "sonner";
@@ -211,7 +211,6 @@ export default function ZakatRiwayat({ history, onChanged }: Props) {
   const [showClearDialog, setShowClearDialog] = useState(false);
   const [clearSnapshot, setClearSnapshot] = useState<ZakatHistory[]>([]);
   const [detailItem, setDetailItem] = useState<ZakatHistory | null>(null);
-  const fileRef = useRef<HTMLInputElement | null>(null);
 
   // Bulk selection (only on /riwayat)
   const [selectMode, setSelectMode] = useState(false);
@@ -276,9 +275,13 @@ export default function ZakatRiwayat({ history, onChanged }: Props) {
 
   const activeFilters = query || typeFilter !== "all" || startDate || endDate;
 
-  const yearTotal = useMemo(() => {
+  const { yearTotal, jumlahHewan } = useMemo(() => {
     const year = String(new Date().getFullYear());
-    return filteredHistory.filter((h) => h.date.includes(year)).reduce((s, h) => s + h.amount, 0);
+    const tahunIni = filteredHistory.filter((h) => h.date.includes(year));
+    return {
+      yearTotal: tahunIni.reduce((s, h) => s + h.amount, 0),
+      jumlahHewan: tahunIni.filter((h) => h.hewan).length,
+    };
   }, [filteredHistory]);
 
   // On the home page, keep the embedded list compact — show the 5 latest and
@@ -404,24 +407,6 @@ export default function ZakatRiwayat({ history, onChanged }: Props) {
     }
   };
 
-  const handleImportFile = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      try {
-        const data = JSON.parse(String(reader.result));
-        importHistory(Array.isArray(data) ? data : [], "merge");
-        onChanged();
-        toast.success("Riwayat diimpor");
-      } catch {
-        toast.error("File tidak valid");
-      }
-    };
-    reader.readAsText(file);
-    e.target.value = "";
-  };
-
   const handleClearAll = () => {
     const snapshot = getHistory();
     if (snapshot.length === 0) return;
@@ -461,6 +446,11 @@ export default function ZakatRiwayat({ history, onChanged }: Props) {
         <div>
           <p className="text-xs text-muted-foreground">Total Zakat Anda Tahun {new Date().getFullYear()}</p>
           <p className="text-xl font-bold text-primary tabular-nums mt-0.5">{formatRupiah(yearTotal)}</p>
+          {jumlahHewan > 0 && (
+            <p className="text-xs text-muted-foreground mt-0.5">
+              Belum termasuk {jumlahHewan} zakat ternak yang berupa hewan.
+            </p>
+          )}
         </div>
       </div>
 
@@ -548,10 +538,9 @@ export default function ZakatRiwayat({ history, onChanged }: Props) {
           <Button variant="ghost" size="sm" className="text-xs h-9" onClick={handleExportJson} aria-label="Ekspor riwayat">
             <Download className="h-4 w-4 sm:mr-1" /><span className="hidden sm:inline">Ekspor</span>
           </Button>
-          <Button variant="ghost" size="sm" className="text-xs h-9" onClick={() => fileRef.current?.click()} aria-label="Impor riwayat">
+          <ImporRiwayat onChanged={onChanged} variant="ghost" className="text-xs h-9">
             <Upload className="h-4 w-4 sm:mr-1" /><span className="hidden sm:inline">Impor</span>
-          </Button>
-          <input ref={fileRef} type="file" accept="application/json,.json" className="hidden" onChange={handleImportFile} />
+          </ImporRiwayat>
           <Button variant="ghost" size="sm" className="text-xs sm:text-sm h-9" onClick={handleClearAll}>
             Hapus Semua
           </Button>
