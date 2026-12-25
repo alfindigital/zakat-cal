@@ -1,3 +1,4 @@
+import Wealth from "./pages/Wealth";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { MotionConfig } from "framer-motion";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -21,6 +22,7 @@ const App = () => (
         <Sonner />
         <BrowserRouter>
           <Routes>
+            <Route path="/en" element={<Wealth />} />
             {/* Shared layout: header + bottom nav rendered once via <Outlet /> */}
             <Route element={<AppLayout />}>
               <Route path="/" element={<Index />} />

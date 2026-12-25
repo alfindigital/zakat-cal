@@ -312,6 +312,7 @@ const Index = () => {
         style={{ paddingBottom: "calc(5.5rem + env(safe-area-inset-bottom, 0px))" }}
       >
         {pullToRefreshSlot}
+        {activeTab === "maal" && <div className="mb-3 text-right"><a href="/en" lang="en" className="text-sm font-medium text-primary underline">English ? Wealth zakat</a></div>}
 
           <nav aria-label="Kategori zakat" className="hidden md:flex justify-center w-full md:mb-8">
             <div className="inline-flex items-center gap-1 rounded-full border border-border/60 bg-muted/60 p-1 lg:w-full lg:max-w-6xl">
