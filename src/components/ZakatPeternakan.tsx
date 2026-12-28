@@ -18,6 +18,7 @@ import {
 import { generateZakatPdf } from "@/lib/pdf-generator";
 import { track } from "@/lib/analytics";
 import { formatNumberInput, parseFormattedNumber, formattedChange } from "@/lib/format";
+import { handleRupiahPaste } from "@/lib/rupiah-paste";
 import { ResultCard, MobilePdfFab } from "./MobileCalcChrome";
 import { toast } from "sonner";
 import { focusFirstInvalid } from "@/lib/focus-invalid";
@@ -182,12 +183,14 @@ export default function ZakatPeternakan({ isActive, onCalculated, prefill }: Pro
           <div className="grid gap-4 sm:grid-cols-2">
             {hewan.map((h) => {
               const id = `ternak-harga-${h}`;
+              const setPrice = (value: string) => setHarga((prices) => ({ ...prices, [h]: value }));
               return (
                 <div key={h} className="space-y-2">
                   <Label htmlFor={id} className="text-sm">Harga 1 ekor {HEWAN_ZAKAT[h].nama} (Rp)</Label>
                   <Input id={id} type="text" inputMode="numeric" placeholder="0"
                     value={harga[h] ?? ""}
-                    onChange={(e) => formattedChange(e, (v) => setHarga((s) => ({ ...s, [h]: v })), formatNumberInput)}
+                    onChange={(e) => formattedChange(e, setPrice, formatNumberInput)}
+                    onPaste={(e) => handleRupiahPaste(e, setPrice)}
                     className="h-11 sm:h-10 text-base" />
                   <p className="text-[11px] text-muted-foreground">{HEWAN_ZAKAT[h].umur}</p>
                 </div>

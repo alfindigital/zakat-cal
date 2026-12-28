@@ -10,6 +10,7 @@ import { generateZakatPdf } from "@/lib/pdf-generator";
 import { teks, isianPenghasilan } from "@/lib/riwayat-lama";
 import { track } from "@/lib/analytics";
 import { formatNumberInput, parseFormattedNumber, formattedChange } from "@/lib/format";
+import { handleRupiahPaste } from "@/lib/rupiah-paste";
 import { ResultCard, MobilePdfFab } from "./MobileCalcChrome";
 import { toast } from "sonner";
 import { focusFirstInvalid } from "@/lib/focus-invalid";
@@ -105,6 +106,7 @@ export default function ZakatPenghasilan({ goldPrice, isActive, onCalculated, pr
           placeholder="0"
           value={value}
           onChange={(e) => formattedChange(e, set, formatNumberInput)}
+          onPaste={(e) => handleRupiahPaste(e, set)}
           aria-invalid={salah || undefined}
           aria-describedby={salah ? `${id}-error` : undefined}
           className="h-11 sm:h-10 text-base"

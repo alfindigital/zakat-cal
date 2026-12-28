@@ -8,6 +8,7 @@ import { calcZakatPertanian, formatRupiah, addHistory, type IrrigationType, type
 import { generateZakatPdf } from "@/lib/pdf-generator";
 import { track } from "@/lib/analytics";
 import { formatNumberInput, parseFormattedNumber, formatQuantityInput, parseQuantity, formattedChange } from "@/lib/format";
+import { handleRupiahPaste } from "@/lib/rupiah-paste";
 import { ResultCard, MobilePdfFab } from "./MobileCalcChrome";
 import { toast } from "sonner";
 import { focusFirstInvalid } from "@/lib/focus-invalid";
@@ -119,6 +120,7 @@ export default function ZakatPertanian({ isActive, onCalculated, prefill }: Prop
           <Label htmlFor="tani-harga" className="text-sm">Harga per kg (Rp)</Label>
           <Input id="tani-harga" type="text" inputMode="decimal" pattern="[0-9]*" placeholder="0"
             value={hargaKg} onChange={(e) => formattedChange(e, setHargaKg, formatNumberInput)}
+            onPaste={(e) => handleRupiahPaste(e, setHargaKg)}
             aria-invalid={attempted && fields[1].invalid}
             aria-describedby={attempted && fields[1].invalid ? "tani-harga-error" : undefined}
             className="h-11 sm:h-10 text-base" />

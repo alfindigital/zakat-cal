@@ -7,6 +7,7 @@ import { calcZakatRikaz, formatRupiah, addHistory } from "@/lib/zakat";
 import { generateZakatPdf } from "@/lib/pdf-generator";
 import { track } from "@/lib/analytics";
 import { formatNumberInput, parseFormattedNumber, formattedChange } from "@/lib/format";
+import { handleRupiahPaste } from "@/lib/rupiah-paste";
 import { ResultCard, MobilePdfFab } from "./MobileCalcChrome";
 import { toast } from "sonner";
 import { focusFirstInvalid } from "@/lib/focus-invalid";
@@ -67,6 +68,7 @@ export default function ZakatRikaz({ isActive, onCalculated, prefill }: Props) {
         <Label htmlFor="rikaz-nilai" className="text-sm">Nilai Harta yang Ditemukan (Rp)</Label>
         <Input id="rikaz-nilai" type="text" inputMode="decimal" pattern="[0-9]*" placeholder="0"
           value={nilai} onChange={(e) => formattedChange(e, setNilai, formatNumberInput)}
+          onPaste={(e) => handleRupiahPaste(e, setNilai)}
           aria-invalid={attempted && fields[0].invalid}
           aria-describedby={attempted && fields[0].invalid ? "rikaz-nilai-error" : undefined}
           className="h-11 sm:h-10 text-base" />

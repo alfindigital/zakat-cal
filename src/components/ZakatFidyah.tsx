@@ -7,6 +7,7 @@ import { calcFidyah, formatRupiah, addHistory } from "@/lib/zakat";
 import { generateZakatPdf } from "@/lib/pdf-generator";
 import { track } from "@/lib/analytics";
 import { formatNumberInput, parseFormattedNumber, formattedChange } from "@/lib/format";
+import { handleRupiahPaste } from "@/lib/rupiah-paste";
 import { ResultCard, MobilePdfFab } from "./MobileCalcChrome";
 import { toast } from "sonner";
 import { ACUAN, catatanAcuan } from "@/lib/acuan";
@@ -81,6 +82,7 @@ export default function ZakatFidyah({ isActive, onCalculated, prefill }: Props) 
           <Label htmlFor="fidyah-harga" className="text-sm">Nilai per Hari (Rp)</Label>
           <Input id="fidyah-harga" type="text" inputMode="decimal" pattern="[0-9]*" placeholder="contoh 65.000"
             value={harga} onChange={(e) => formattedChange(e, setHarga, formatNumberInput)}
+            onPaste={(e) => handleRupiahPaste(e, setHarga)}
             aria-invalid={attempted && fields[1].invalid}
             aria-describedby={attempted && fields[1].invalid ? "fidyah-harga-error" : undefined}
             className="h-11 sm:h-10 text-base" />

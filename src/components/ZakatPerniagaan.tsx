@@ -7,6 +7,7 @@ import { calcZakatPerniagaan, formatRupiah, addHistory } from "@/lib/zakat";
 import { generateZakatPdf } from "@/lib/pdf-generator";
 import { track } from "@/lib/analytics";
 import { formatNumberInput, parseFormattedNumber, formattedChange } from "@/lib/format";
+import { handleRupiahPaste } from "@/lib/rupiah-paste";
 import { ResultCard, MobilePdfFab } from "./MobileCalcChrome";
 import { toast } from "sonner";
 import { focusFirstInvalid } from "@/lib/focus-invalid";
@@ -85,6 +86,7 @@ export default function ZakatPerniagaan({ goldPrice, isActive, onCalculated, pre
       <Label htmlFor={id} className="text-sm">{label}</Label>
       <Input id={id} type="text" inputMode="decimal" pattern="[0-9]*" placeholder="0"
         value={value} onChange={(e) => formattedChange(e, set, formatNumberInput)}
+        onPaste={(e) => handleRupiahPaste(e, set)}
         className="h-11 sm:h-10 text-base" />
     </div>
   );

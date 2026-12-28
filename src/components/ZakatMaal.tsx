@@ -1,4 +1,4 @@
-import { useMemo, useState, type ClipboardEvent } from "react";
+import { useMemo, useState } from "react";
 import { AnimatePresence } from "framer-motion";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -7,6 +7,7 @@ import { calcZakatMaal, formatRupiah, addHistory, type NisabType } from "@/lib/z
 import { generateZakatPdf } from "@/lib/pdf-generator";
 import { track } from "@/lib/analytics";
 import { formatNumberInput, parseFormattedNumber, formatQuantityInput, parseQuantity, formattedChange } from "@/lib/format";
+import { handleRupiahPaste } from "@/lib/rupiah-paste";
 import { ResultCard, MobilePdfFab } from "./MobileCalcChrome";
 import { toast } from "sonner";
 import { focusFirstInvalid } from "@/lib/focus-invalid";
@@ -20,21 +21,6 @@ interface Props {
   onCalculated: () => void;
   prefill?: Record<string, unknown>;
 }
-
-const handleRupiahPaste = (event: ClipboardEvent<HTMLInputElement>, set: (value: string) => void) => {
-  event.preventDefault();
-  const text = event.clipboardData.getData("text").trim();
-  const match = text.match(/^(?:Rp\s*)?(\d+|\d{1,3}(?:\.\d{3})+)(?:,0{1,2})?$/i);
-  const digits = match?.[1].replace(/\./g, "") ?? "";
-  const amount = Number(digits);
-
-  if (!match || !Number.isSafeInteger(amount)) {
-    toast.error("Nominal Rupiah tidak valid");
-    return;
-  }
-
-  set(formatNumberInput(digits));
-};
 
 export default function ZakatMaal({ goldPrice, silverPrice, nisabType, isActive, onCalculated, prefill }: Props) {
   const [tabungan, setTabungan] = useState<string>(() => (prefill?.tabungan as string) ?? "");

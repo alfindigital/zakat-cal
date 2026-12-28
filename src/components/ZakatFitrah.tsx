@@ -9,6 +9,7 @@ import { calcZakatFitrah, calcZakatFitrahUang, formatRupiah, addHistory, RICE_OP
 import { generateZakatPdf } from "@/lib/pdf-generator";
 import { track } from "@/lib/analytics";
 import { formatNumberInput, parseFormattedNumber, formattedChange } from "@/lib/format";
+import { handleRupiahPaste } from "@/lib/rupiah-paste";
 import { ResultCard, MobilePdfFab } from "./MobileCalcChrome";
 import { toast } from "sonner";
 import PakaiAcuan from "@/components/PakaiAcuan";
@@ -172,6 +173,7 @@ export default function ZakatFitrah({ isActive, onCalculated, prefill }: Props) 
               placeholder="contoh 50.000"
               value={perJiwaUang}
               onChange={(e) => formattedChange(e, setPerJiwaUang, formatNumberInput)}
+              onPaste={(e) => handleRupiahPaste(e, setPerJiwaUang)}
               aria-invalid={attempted && fields[1].invalid}
               aria-describedby={attempted && fields[1].invalid ? "fitrah-uang-error" : undefined}
               className="h-11 sm:h-10 text-base"
@@ -199,6 +201,7 @@ export default function ZakatFitrah({ isActive, onCalculated, prefill }: Props) 
             placeholder="kosongkan untuk pakai preset"
             value={customPrice}
             onChange={(e) => formattedChange(e, setCustomPrice, formatNumberInput)}
+            onPaste={(e) => handleRupiahPaste(e, setCustomPrice)}
             className="h-11 sm:h-10 text-base"
           />
         </div>

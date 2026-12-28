@@ -1,6 +1,7 @@
 ﻿import { useState } from "react";
 import { calcZakatMaal, getNisabGrams, hargaWajar, type NisabType } from "@/lib/zakat";
 import { Input } from "@/components/ui/input";
+import { useSeo } from "@/lib/seo";
 import { Button } from "@/components/ui/button";
 
 const labels = ["Savings", "Gold (g)", "Silver (g)", "Investments", "Eligible property", "Eligible debts", "Gold price per gram", "Silver price per gram"];
@@ -8,6 +9,11 @@ const example = ["150000000","20","500","10000000","0","10000000","2000000","200
 const money = (value:number) => "IDR " + value.toLocaleString("en-US",{maximumFractionDigits:2});
 
 export default function Wealth(){
+ useSeo({
+   path: "/en",
+   title: "Wealth Zakat Calculator in Indonesian Rupiah | ZakatCal",
+   description: "Enter savings, gold, silver, investments and debts in Indonesian rupiah to see a breakdown of your zakat maal estimate.",
+ });
  const [mine,setMine]=useState(labels.map(()=>""));
  const [demo,setDemo]=useState(false);
  const [basis,setBasis]=useState<NisabType>("gold");
