@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ClipboardEvent } from "react";
 import { AnimatePresence } from "framer-motion";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -20,6 +20,21 @@ interface Props {
   onCalculated: () => void;
   prefill?: Record<string, unknown>;
 }
+
+const handleRupiahPaste = (event: ClipboardEvent<HTMLInputElement>, set: (value: string) => void) => {
+  event.preventDefault();
+  const text = event.clipboardData.getData("text").trim();
+  const match = text.match(/^(?:Rp\s*)?(\d+|\d{1,3}(?:\.\d{3})+)(?:,0{1,2})?$/i);
+  const digits = match?.[1].replace(/\./g, "") ?? "";
+  const amount = Number(digits);
+
+  if (!match || !Number.isSafeInteger(amount)) {
+    toast.error("Nominal Rupiah tidak valid");
+    return;
+  }
+
+  set(formatNumberInput(digits));
+};
 
 export default function ZakatMaal({ goldPrice, silverPrice, nisabType, isActive, onCalculated, prefill }: Props) {
   const [tabungan, setTabungan] = useState<string>(() => (prefill?.tabungan as string) ?? "");
@@ -113,6 +128,7 @@ export default function ZakatMaal({ goldPrice, silverPrice, nisabType, isActive,
         placeholder="0"
         value={value}
         onChange={(e) => formattedChange(e, set, quantity ? formatQuantityInput : formatNumberInput)}
+        onPaste={quantity ? undefined : (e) => handleRupiahPaste(e, set)}
         aria-invalid={id === "maal-tabungan" && attempted && fields[0].invalid ? true : undefined}
         aria-describedby={id === "maal-tabungan" && attempted && fields[0].invalid ? "maal-tabungan-error" : undefined}
         className="h-11 sm:h-10 text-base"
