@@ -5,7 +5,7 @@
 
 Kalkulator zakat untuk Muslim yang ingin tahu berapa zakat yang harus dibayar: harta, penghasilan, fitrah, sampai fidyah. Gratis, tanpa login, dan bisa dijalankan sendiri.
 
-**Coba langsung: https://zakat.alfindigital.com**
+**Coba langsung: https://zakatcal.web.id**
 
 > Hasil hitungan adalah estimasi untuk membantu, bukan fatwa. Aplikasi ini belum diperiksa BAZNAS atau ulama. Salurkan zakat lewat amil atau lembaga tepercaya.
 

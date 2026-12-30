@@ -4,7 +4,7 @@ import { ACUAN, angkaRibuan } from "@/lib/acuan";
 const NISAB_BULAN = `Rp${angkaRibuan(ACUAN.nisabPenghasilanBulan)}`;
 
 export const SITE_URL: string =
-  (import.meta.env.VITE_SITE_URL as string | undefined) ?? "https://zakat.alfindigital.com";
+  (import.meta.env.VITE_SITE_URL as string | undefined) ?? "https://zakatcal.web.id";
 export const SITE_NAME = "ZakatCal";
 const OG_IMAGE = `${SITE_URL}/og-image.jpg`;
 

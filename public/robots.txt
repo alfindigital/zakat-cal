@@ -13,4 +13,4 @@ Allow: /
 User-agent: *
 Allow: /
 
-Sitemap: https://zakat.alfindigital.com/sitemap.xml
+Sitemap: https://zakatcal.web.id/sitemap.xml
