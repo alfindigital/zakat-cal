@@ -25,11 +25,13 @@ test.describe("Mobile UX — ZakatCal", () => {
 
     // Default: Maal
     await expect(maal).toHaveAttribute("aria-current", "page");
-    await expect(page.getByRole("heading", { name: /Kalkulator Zakat Maal/ })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Kalkulator Zakat Online Gratis & Akurat" })).toBeVisible();
 
+    await fitrah.click();
+    await expect(fitrah).toHaveAttribute("aria-current", "page");
     await maal.click();
     await expect(maal).toHaveAttribute("aria-current", "page");
-    await expect(page.getByRole("heading", { name: /Kalkulator Zakat Maal/ })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Kalkulator Zakat Online Gratis & Akurat" })).toBeVisible();
 
     await fitrah.click();
     await expect(fitrah).toHaveAttribute("aria-current", "page");
@@ -37,6 +39,7 @@ test.describe("Mobile UX — ZakatCal", () => {
 
     await dagang.click();
     await expect(dagang).toHaveAttribute("aria-current", "page");
+    await expect(page.getByRole("heading", { name: "Kalkulator Zakat Perniagaan" })).toBeVisible();
   });
 
   test("result card appears live and detail collapsible opens/closes", async ({ page }) => {

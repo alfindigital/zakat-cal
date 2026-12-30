@@ -20,14 +20,9 @@ const SEED: SeedItem[] = [
 ];
 
 async function seedHistory(page: import("@playwright/test").Page, items: SeedItem[]) {
-  await page.addInitScript(
-    ({ key, data }) => {
-      try {
-        window.localStorage.setItem(key, JSON.stringify(data));
-      } catch {
-        /* ignore storage errors in init script */
-      }
-    },
+  await page.goto("/");
+  await page.evaluate(
+    ({ key, data }) => localStorage.setItem(key, JSON.stringify(data)),
     { key: STORAGE_KEY, data: items },
   );
 }
@@ -55,57 +50,31 @@ function runUndoSuite(label: string, viewport: { width: number; height: number }
       // Initial sanity check
       expect(await readHistoryIds(page)).toEqual(SEED.map((s) => s.id));
 
-      // --- Rapid repeated deletes ---
-      // Delete the middle 3 items (e2e-2, e2e-3, e2e-4) one after another.
-      // On mobile the delete control is the swipe-revealed button; on desktop
-      // it's the inline icon button. Both share aria-label "Hapus riwayat",
-      // and on mobile both controls are present in the DOM (the swipe button
-      // is just hidden behind the card). Targeting by aria-label + nth works
-      // on both viewports because we always remove the first remaining row.
       const targets = ["e2e-2", "e2e-3", "e2e-4"];
       for (const id of targets) {
-        const row = page.locator(`[data-history-id="${id}"]`).first();
-        // Fallback path: if rows aren't tagged, use Rupiah text to locate.
-        const exists = await row.count();
-        if (exists > 0) {
-          await row.getByRole("button", { name: "Hapus riwayat" }).first().click();
-        } else {
-          const seed = SEED.find((s) => s.id === id)!;
-          const amountText = new Intl.NumberFormat("id-ID", {
-            style: "currency",
-            currency: "IDR",
-            minimumFractionDigits: 0,
-            maximumFractionDigits: 0,
-          }).format(seed.amount);
-          await page
-            .getByText(amountText, { exact: false })
-            .first()
-            .locator("xpath=ancestor::*[self::div][.//button[@aria-label='Hapus riwayat']][1]")
-            .getByRole("button", { name: "Hapus riwayat" })
-            .first()
-            .click();
+        const row = page.locator(`[data-history-id="${id}"]`);
+        if (viewport.width < 768) {
+          await row.evaluate((el) => el.scrollIntoView({ block: "center" }));
+          const box = (await row.boundingBox())!;
+          // Start on the trailing chevron, outside the detail button.
+          const x = box.x + box.width - 20;
+          const y = box.y + box.height / 2;
+          await page.mouse.move(x, y);
+          await page.mouse.down();
+          await page.mouse.move(x - 100, y, { steps: 8 });
+          await page.mouse.up();
         }
+        await row.getByRole("button", { name: /Hapus riwayat/ }).click();
+        await expect(row).toHaveCount(0);
       }
-
-      // After rapid deletes, only the bookend items remain.
       await expect.poll(() => readHistoryIds(page)).toEqual(["e2e-1", "e2e-5"]);
 
-      // --- Press Urungkan multiple times ---
-      // Sonner stacks toasts newest-on-top. Click every available Urungkan
-      // action; double-click each one to verify idempotency.
-      // Some toasts may auto-dismiss before we get to them — that's fine,
-      // we just click whatever is currently visible until none remain.
-      for (let i = 0; i < 10; i++) {
-        const undo = page.getByRole("button", { name: "Urungkan" }).first();
-        if (await undo.count() === 0) break;
-        if (!(await undo.isVisible().catch(() => false))) break;
-        await undo.click();
-        // Try a quick second click in case the toast is still around
-        // (idempotent restore must not duplicate).
-        const stillThere = page.getByRole("button", { name: "Urungkan" }).first();
-        if (await stillThere.count() > 0 && (await stillThere.isVisible().catch(() => false))) {
-          await stillThere.click().catch(() => {});
-        }
+      // Sonner keeps dismissed notifications mounted during the exit animation.
+      for (const id of targets.reverse()) {
+        const toast = page.locator('[data-sonner-toast]:not([data-removed="true"])')
+          .filter({ has: page.getByRole("button", { name: "Urungkan" }) }).first();
+        await toast.getByRole("button", { name: "Urungkan" }).dblclick();
+        await expect(page.locator(`[data-history-id="${id}"]`)).toHaveCount(1);
       }
 
       // --- Verify order in storage before reload ---
